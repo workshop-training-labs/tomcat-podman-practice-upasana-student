@@ -142,8 +142,7 @@ A JMeter test plan is supplied: 100 employees sign in and each opens "My request
 
 ```bash
 grep -oE 'testname="[^"]*"' /opt/lab/jmeter/portal-read.jmx | cut -d'"' -f2
-umask 077
-printf 'user=alice\npass=%s\n' "$(lab passwords | awk '$1=="alice"{print $2}')" > ~/perf/load.properties
+(umask 077; printf 'user=alice\npass=%s\n' "$(lab passwords | awk '$1=="alice"{print $2}')" > ~/perf/load.properties)
 ls -l ~/perf/load.properties | cut -c1-10
 ```
 

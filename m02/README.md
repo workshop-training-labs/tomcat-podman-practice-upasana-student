@@ -137,8 +137,7 @@ The Manager is Tomcat's own application for deploying. Out of the box no account
 Make a password and keep it in a file only you can read. It never appears on the screen or in your command history.
 
 ```bash
-umask 077
-openssl rand -base64 15 > ~/deployer.pass
+(umask 077; openssl rand -base64 15 > ~/deployer.pass)
 sudo python3 - "$(cat ~/deployer.pass)" <<'PY'
 import sys, re
 p = "/opt/tomcat/base/conf/tomcat-users.xml"; s = open(p).read()
@@ -223,8 +222,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/requests/
 A colleague gets an account to *look* at the Manager. They report: "My password is right, and I still cannot list the applications."
 
 ```bash
-umask 077
-openssl rand -base64 15 > ~/viewer.pass
+(umask 077; openssl rand -base64 15 > ~/viewer.pass)
 sudo sed -i "s|</tomcat-users>|  <role rolename=\"manager-status\"/>\n  <user username=\"viewer\" password=\"$(cat ~/viewer.pass)\" roles=\"manager-status\"/>\n</tomcat-users>|" /opt/tomcat/base/conf/tomcat-users.xml
 sudo systemctl restart tomcat
 sleep 8

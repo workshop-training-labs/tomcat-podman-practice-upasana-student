@@ -87,7 +87,7 @@ cd /opt/lab/downloads
 sha512sum apache-activemq-6.4.0-bin.tar.gz | cut -c1-32
 cut -c1-32 apache-activemq-6.4.0-bin.tar.gz.sha512
 sudo useradd --system --user-group --home-dir /opt/activemq --shell /sbin/nologin activemq
-sudo mkdir -p /opt/activemq
+sudo install -d -m 755 /opt/activemq
 sudo tar -xzf apache-activemq-6.4.0-bin.tar.gz -C /opt/activemq
 sudo ln -sfn apache-activemq-6.4.0 /opt/activemq/home
 sudo chown -R root:activemq /opt/activemq/apache-activemq-6.4.0
@@ -346,6 +346,7 @@ Nothing to remove. `~/payroll` is used again in module 08.
 ## Troubleshooting
 | Symptom | Cause | Fix |
 |---|---|---|
+| `ls: cannot open directory '/opt/activemq': Permission denied`, or the service ends at once | the folder `/opt/activemq` was made closed to everyone but root (a terminal whose file mask was changed earlier) | `sudo chmod 755 /opt/activemq`, then `umask 022` in that terminal (or open a new one) |
 | the service ends at once; the journal says `Permission denied` under `/opt/activemq/base` | `base` is not owned by `activemq` | `sudo chown -R activemq:activemq /opt/activemq/base` |
 | the service runs, nothing on 61616 | `activemq.xml` is not well-formed, or the stock file is still in `base/conf` | `sudo journalctl -u activemq -n 60`; repeat Exercise 2 |
 | "No pending event." on Publish | nothing is approved and unsent | approve a request first (Exercise 4) |
