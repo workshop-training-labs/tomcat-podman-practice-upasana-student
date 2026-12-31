@@ -6,6 +6,60 @@
 
 **Time:** 2 hours · **Day 4, session 4** · a guided lab: less text, the same care.
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["portal-proxy<br/>takes port 443 today"]
+  T1["portal1<br/>container"]
+  T2["portal2<br/>container"]
+  LDAP[("portal-ldap<br/>directory")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class PX,T1,T2 today
+  class LDAP,DB,MQ,W there
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: tonight the containers become the portal. The proxy container takes the front door, port 443, and the hand-built services are stopped but kept.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · The proxy takes<br/>port 443"] --> E2["2 · Measure, then let<br/>go of the old"] --> E3["3 · People work"] --> E4["4 · A release, and<br/>the way back"] --> E5["5 · A checkpoint"]
+  class E1,E2,E3,E5 there
+  class E4 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Switch port 443 from the hand-built portal to the containers, with seconds of interruption and a way back.
 - Measure the new stack before the old one is let go.
@@ -22,6 +76,35 @@ lab check m15 | tail -1
 **Expected:** `PASS  module 15: every check passed`.
 
 ## Exercise 1: The proxy takes port 443
+
+`Exercise 1 of 5` ●○○○○
+
+> **Predict first.** You are not root, and you ask Podman to publish port 443. Will it?
+
+```mermaid
+flowchart TB
+  subgraph B["this morning"]
+    direction LR
+    U1(["people"]) -->|"443"| OLD["the hand-built portal<br/>Nginx + two Tomcat services"]
+    T1(["you, testing"]) -->|"8443"| NEW1["the containers"]
+  end
+  subgraph A["tonight"]
+    direction LR
+    U2(["people"]) -->|"443"| NEW2["the containers"]
+    OLD2["the hand-built portal<br/>stopped, not deleted:<br/>your way back"]
+  end
+  B ~~~ A
+  class NEW2 today
+  class OLD2 later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: only the front door moves. This morning people used the hand-built portal on 443. Tonight the same address leads to the containers, and the old services stay on disk as the way back.*
+
 
 Only the front door moves. The hand-built Tomcat services keep running, untouched: if anything goes wrong in the next minutes, the way back is two commands.
 
@@ -56,6 +139,8 @@ The way back, while the old Tomcat services still run: `podman rm -f portal-prox
 
 ## Exercise 2: Measure, then let go of the old
 
+`Exercise 2 of 5` ●●○○○
+
 The Monday test of module 09, now against the containers:
 
 ```bash
@@ -81,6 +166,8 @@ lab status
 
 ## Exercise 3: People work
 
+`Exercise 3 of 5` ●●●○○
+
 In Firefox (**Portal (HTTPS, from module 07)**): sign in as `charlie` and create the request `Pallet jack` with the details `For bay 4`. Sign out; sign in as `bob`, open **Manage requests**, approve it, press **Publish next event**.
 
 **Expected:** `Request submitted.`, `Decision saved.`, and the message that an event was published.
@@ -103,6 +190,26 @@ SQL
 **Expected:** the worker's line for the event; `WAITING` 0, and `SENT` equal to `NOTIFIED`. The whole path of day 2 (browser, proxy, node, directory, database, broker, worker) now runs through containers, and nobody outside noticed more than a pause.
 
 ## Exercise 4: A release, and the way back
+
+`Exercise 4 of 5` ●●●●○
+
+```mermaid
+flowchart LR
+  R["release 1.1<br/>to ONE node"] --> T{"test what a person does<br/>on that node alone"}
+  T -->|"works"| ALL["release to the other node"]
+  T -->|"fails"| BACK["FIRST: that node back to<br/>portal:known-good"] --> WHY["THEN: find the cause,<br/>at leisure"]
+  class R today
+  class BACK good
+  class WHY there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: a release goes to one node first and is tested the way a person uses it. If it fails, people come first: roll back, and only then look for the cause.*
+
 
 A colleague hands you release 1.1: "a smaller image; the database driver in Tomcat's `lib` is not needed". Build it as delivered, and release it to **one** node.
 
@@ -149,6 +256,16 @@ echo "portal2 (1.1), alice's page: $(nodetest portal2)"
 
 **Expected:** `200` on portal1, and `503` on portal2. The release is bad, the node says "healthy", and every person the proxy sends to node 2 has just lost their page. Decide what to do *first*, before you open the fix.
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | after a sign-in, `503` on portal2; `200` on portal1 |
+| **What Podman says** | `portal2 ... (healthy)` |
+| **What changed** | release 1.1: "a smaller image; the driver in Tomcat's `lib` is not needed" |
+| **Decide** | what do you do **first**? |
+| **Your suspect** | ................................................ |
+
 <details><summary>The fix</summary>
 
 First get people working again; find the cause afterwards. That order is what the name `known-good` is for:
@@ -177,6 +294,8 @@ Three lessons for the on-call engineer:
 </details>
 
 ## Exercise 5: A checkpoint
+
+`Exercise 5 of 5` ●●●●●
 
 Save what is needed to build this stack again, and nothing secret in clear text.
 
@@ -207,6 +326,32 @@ echo "passwords in the text files of the checkpoint: $(cat $C/*.txt | grep -cFf 
 
 Not in it, and not yours to save: the database (the DBA's backup) and the broker's messages.
 
+## Ticket LF-116: what changed
+
+|  | This morning | Tonight |
+|---|---|---|
+| Port 443 | the hand-built portal | the containers |
+| The hand-built services | running | stopped and disabled, **not deleted** |
+| The way back from a bad release | unknown | one line: the node back to `portal:known-good` |
+| The load of Monday |  | carried by the containers: errors 0 |
+| To build the stack again |  | a checkpoint of nine files, with no password in clear text |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. A release is bad and people are hit. What comes first: the cause or the roll-back?
+2. The bad node said `healthy`. What was wrong with the health check?
+3. Why may an ordinary user not publish port 443, and who changes that?
+
+<details><summary>Answers</summary>
+
+1. The roll-back. Get people working again on the image named `known-good`, then find the cause without a running container.
+2. It was too shallow: the first page needs no database. A health check should ask for something that needs what the application needs.
+3. Ports below 1024 are reserved. The administrator of the machine decides from which port number ordinary users may listen.
+
+</details>
+
 ## Check your work
 
 ```bash
@@ -236,3 +381,7 @@ Nothing to remove. The image `localhost/portal:1.1` stays as the evidence for th
 | portal2 is `(unhealthy)` after the roll-back | it was looked at too early | wait a minute; `podman healthcheck run portal2; echo $?` |
 | the worker prints nothing | no event was published | press **Publish next event** as `bob` |
 | you want the hand-built portal back | | `podman rm -f portal-proxy; sudo systemctl enable --now tomcat tomcat2 nginx` |
+
+---
+
+[← Module 15](../m15/README.md) · [All modules](../README.md) · [Module 17 →](../m17/README.md)

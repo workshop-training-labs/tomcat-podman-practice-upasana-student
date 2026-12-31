@@ -6,6 +6,60 @@
 
 **Time:** 0.5 hours · **Day 5, session 1** · Today you are the operations team. The guides say less; the fixes are folded away. Try first.
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["portal-proxy<br/>container · port 443"]
+  T1["portal1<br/>container"]
+  T2["portal2<br/>container"]
+  LDAP[("portal-ldap<br/>directory")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class PX,T1,T2,LDAP today
+  class DB,MQ,W there
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: everything of the portal that is yours runs in four containers now. This morning's question is whether they all came back after a night with the machine off, and how you prove it.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · What came back,<br/>and why"] --> E2["2 · A smoke test<br/>(then a colleague tidies up)"]
+  class E1 there
+  class E2 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Know what started the stack this morning, and what would not have.
 - Write a smoke test: five minutes of work that answers "is it up?" for the rest of the portal's life.
@@ -23,6 +77,28 @@ lab status
 
 ## Exercise 1: What came back, and why
 
+`Exercise 1 of 2` ●○
+
+> **Predict first.** The machine was off overnight, and nobody has signed in since it started. Are your containers running?
+
+```mermaid
+flowchart LR
+  A["each container:<br/>restart policy always"] --> UP
+  B["the service podman-restart:<br/>starts such containers"] --> UP
+  C["student lingers:<br/>that user's services start<br/>with the machine"] --> UP
+  UP(["four containers up,<br/>and nobody signed in"])
+  class A,B,C today
+  class UP good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: three things together bring the containers back after a restart of the machine. Take any one of them away and they wait for a person.*
+
+
 ```bash
 podman ps -a --format '{{.Names}}  {{.Status}}' | sort
 loginctl show-user student -p Linger
@@ -37,6 +113,8 @@ sysctl net.ipv4.ip_unprivileged_port_start
 Nobody signed in to start them. Three things did it together: each container has the policy `always`; the service `podman-restart` starts such containers; and because `student` *lingers*, that user's services start with the machine, not with a sign-in. Take one of the three away and the portal stays down after a restart. The port setting is still 443 because you wrote it to a file on day 4.
 
 ## Exercise 2: A smoke test
+
+`Exercise 2 of 2` ●●
 
 "Up" is five different things here. Write them down once, as a script.
 
@@ -69,6 +147,8 @@ chmod 700 ~/handover/smoke.sh
 ### Break-fix challenge
 A colleague "tidied up" before you came in:
 
+> **Predict first.** The portal will answer `200`. Is "the portal answers" the same as "everything is up"?
+
 ```bash
 podman stop -t 5 portal2 >/dev/null
 lab status | grep -c running
@@ -77,6 +157,16 @@ curl -sk -o /dev/null -w 'the portal: %{http_code}\n' https://localhost/requests
 ```
 
 **Expected:** `5`, and `the portal: 200`: at first sight all is well. The smoke test says otherwise (on the two test runs in 2 and in 4 lines: it depends on which node the proxy picks for the test's own requests). Find what is wrong and put it right before you open the fix.
+
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | at first sight none: the portal answers `200` |
+| **What the smoke test says** | some lines fail, and not the same ones on every run |
+| **What changed** | a colleague "tidied up" |
+| **Where to look** | `podman ps -a`. Read the **first** word of each status |
+| **Your suspect** | ................................................ |
 
 <details><summary>The fix</summary>
 
@@ -104,6 +194,31 @@ Keep the result. It is the first page of your evidence:
 ## The workshop
 From here to the end of the day the tickets come from six people, one after another. After every module: run `~/handover/smoke.sh`, and save what the module asks for in `~/handover/`. The auditor reads that folder at four o'clock.
 
+## Ticket LF-117: what you showed
+
+| The auditor asked | You showed |
+|---|---|
+| "is everything from yesterday up?" | four containers `Up`, the two nodes `(healthy)`, and what they depend on `running` |
+| "show me, do not tell me" | `~/handover/smoke.sh`: six lines `PASS`, with the date and time |
+| why it came back by itself | restart policy `always`, the service `podman-restart`, and a user who lingers |
+| what the policy does **not** do | undo a person's `podman stop` |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. Name the three things that brought the containers back without anyone signing in.
+2. A stopped container still shows the word `(healthy)`. What do you read instead?
+3. Why did the portal answer `200` although one node was stopped?
+
+<details><summary>Answers</summary>
+
+1. The restart policy `always` on each container, the service `podman-restart`, and lingering for the user `student`.
+2. The first word of its status: `Exited`. `(healthy)` is its last answer before it stopped.
+3. The other node served. That is exactly why nobody would have noticed until that node stopped too.
+
+</details>
+
 ## Check your work
 
 ```bash
@@ -122,3 +237,7 @@ Nothing to remove.
 | the proxy is `Exited`: privileged port | the setting of module 16 is missing | module 16, Exercise 1 |
 | the smoke test fails only on "the other node knows her session" | both nodes started at the same moment | restart one: `podman restart portal2`, wait 30 seconds |
 | `alice signs in` fails, everything else passes | the directory is not ready | `lab ldap start` |
+
+---
+
+[← Module 16](../m16/README.md) · [All modules](../README.md) · [Module 18 →](../m18/README.md)

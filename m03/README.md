@@ -6,6 +6,60 @@
 
 **Time:** 2 hours · **Day 1, session 3**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["Nginx<br/>proxy"]
+  T1["Tomcat<br/>+ the portal"]
+  T2["Tomcat<br/>node 2"]
+  LDAP[("directory<br/>(LDAP)")]
+  DB[("Oracle database<br/>the pool jdbc/PortalDB")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class DB today
+  class T1 there
+  class B,PX,T2,LDAP,MQ,W later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: today the portal gets its connection to the database: a user, three tables and a pool of at most ten connections that Tomcat owns.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · The driver belongs<br/>to the server"] --> E2["2 · The user<br/>and the tables"] --> E3["3 · Three failures,<br/>three numbers"] --> E4["4 · Read the<br/>settings file"] --> E5["5 · The real<br/>deployment"]
+  class E1,E2,E3,E4 there
+  class E5 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Put the Oracle JDBC driver where a server-managed pool needs it.
 - Create the application's database user and tables with the supplied scripts.
@@ -24,6 +78,25 @@ lab status | head -1
 
 ## Exercise 1: The driver belongs to the server
 
+`Exercise 1 of 5` ●○○○○
+
+```mermaid
+flowchart LR
+  APP["the portal (WAR)<br/>asks for a name: jdbc/PortalDB"] --> POOL["Tomcat's pool<br/>at most 10 connections"]
+  DRV["ojdbc11.jar<br/>in base/lib · one copy"] -.->|"loaded by Tomcat itself"| POOL
+  POOL --> ORA[("Oracle<br/>service FREEPDB1")]
+  class POOL,DRV today
+  class APP,ORA there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the application only knows a name. Tomcat owns the pool behind that name, so Tomcat itself must be able to load the database driver.*
+
+
 ```bash
 unzip -p /opt/lab/downloads/ojdbc11.jar META-INF/MANIFEST.MF | grep -i 'Implementation-Version'
 sudo install -o tomcat -g tomcat -m 640 /opt/lab/downloads/ojdbc11.jar /opt/tomcat/base/lib/ojdbc11.jar
@@ -35,6 +108,8 @@ sudo ls -l /opt/tomcat/base/lib/
 **Why it matters.** The pool is created by Tomcat, not by the application, so Tomcat's own class loader must find the driver: `lib` in `CATALINA_BASE`. A second copy inside the WAR's `WEB-INF/lib` is a classic source of "No suitable driver" and of memory leaks on redeploy. One driver, in one place.
 
 ## Exercise 2: The application's user and tables
+
+`Exercise 2 of 5` ●●○○○
 
 Read the two passwords into variables. They stay off the screen and out of your command history.
 
@@ -67,6 +142,30 @@ SQL
 
 ## Exercise 3: Three failures, three numbers
 
+`Exercise 3 of 5` ●●●○○
+
+```mermaid
+flowchart TD
+  Q1{"Does anything listen<br/>at that address and port?"} -->|no| E1["ORA-12541<br/>the network, or a stopped listener"]
+  Q1 -->|yes| Q2{"Does the listener know<br/>the service name?"}
+  Q2 -->|no| E2["ORA-12514<br/>a wrong name in your URL"]
+  Q2 -->|yes| Q3{"Does the database accept<br/>user and password?"}
+  Q3 -->|no| E3["ORA-01017<br/>the account: yours or the DBA's"]
+  Q3 -->|yes| OK["connected"]
+  class E1,E2,E3 bad
+  class OK good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: a connection passes three gates in order: is anything listening, does it know the service, does it accept the account. Each gate has its own error number, and the number tells you who to call.*
+
+
+> **Predict first.** A wrong password, a wrong service name, and a port where nothing listens: three different error numbers, or the same one three times?
+
 Before the application ever connects, learn what each failure looks like. You will see these again in Tomcat's log.
 
 ```bash
@@ -90,6 +189,8 @@ SQL
 
 ## Exercise 4: Read the settings file before you use it
 
+`Exercise 4 of 5` ●●●●○
+
 ```bash
 sed 's/assword="[^"]*"/assword="(hidden)"/' /opt/lab/kit/tomcat/requests.xml
 ```
@@ -107,6 +208,8 @@ Look at the `<Resource>`:
 | `testOnBorrow` with `validationQuery` | `SELECT 1 FROM DUAL` | a connection is tested before it is handed out, so a database restart does not leave dead connections in the pool |
 
 ## Exercise 5: The real deployment
+
+`Exercise 5 of 5` ●●●●●
 
 The rehearsal version goes. The portal is deployed again under its plain name, with its settings in a file **outside** the WAR.
 
@@ -127,10 +230,28 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/requests/
 
 **Why it matters.** The file's name is the address: `requests.xml` configures `/requests`. Passwords and addresses live in the server's configuration, readable only by `tomcat`, and the WAR stays exactly as delivered. The same WAR runs in test and in production; only this file differs.
 
+```mermaid
+flowchart LR
+  W["requests.war<br/>exactly as delivered"] --> A["/requests<br/>the running portal"]
+  X["conf/Catalina/localhost/requests.xml<br/>addresses, the pool, passwords<br/>readable by tomcat only"] --> A
+  class X today
+  class W,A there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the running portal is made of two things: the WAR, which never changes, and one settings file outside it, whose name decides the address.*
+
+
 The pool has not opened a connection yet (`initialSize` 0). The first signed-in request does that, in module 04.
 
 ### Break-fix challenge
 A colleague "secured" the settings file. Apply their change and restart.
+
+> **Predict first.** The settings file will belong to root, and only root may read it. Safer, surely. What will the portal answer?
 
 ```bash
 sudo chown root:root /opt/tomcat/base/conf/Catalina/localhost/requests.xml
@@ -142,6 +263,16 @@ curl -s -u "deployer:$(cat ~/deployer.pass)" http://localhost:8080/manager/text/
 ```
 
 **Expected:** `404`, and the Manager lists the portal as `stopped`. Find the reason in the journal before you open the fix.
+
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | `404`, and the Manager lists the portal as `stopped` |
+| **What works** | Tomcat runs, and the Manager answers |
+| **What changed** | the owner and the mode of one file |
+| **Where Tomcat says what went wrong** | the journal: `journalctl -u tomcat` |
+| **Your suspect** | ................................................ |
 
 <details><summary>The fix</summary>
 
@@ -155,6 +286,31 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/requests/
 ```
 
 **Expected:** `SEVERE ... Error deploying deployment descriptor [...requests.xml]`, then `200`. The file must be unreadable for *other* users, but the user Tomcat runs as has to read it. "Secure" is `tomcat:tomcat` with mode 640, not root with 600.
+</details>
+
+## Ticket LF-103: what changed
+
+| The DBA asked | You delivered |
+|---|---|
+| one account | `portal_lab`: a session, tables, sequences, and nothing else |
+| ten connections | a pool that opens them when needed, never more than 10 |
+| "show me the pool" | `jdbc/PortalDB`, in a settings file outside the WAR |
+| "what you see when the database is away" | three failures you can tell apart by their number |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. The log shows `ORA-12541`. Who do you call?
+2. Why is the driver in `lib` of `CATALINA_BASE` and not inside the WAR?
+3. What does the *name* of the file `requests.xml` decide?
+
+<details><summary>Answers</summary>
+
+1. The network team or whoever runs the listener: nothing listens at that address and port. It is not the password.
+2. Tomcat creates the pool, so Tomcat's own class loader must find the driver. One driver, in one place.
+3. The address: it configures `/requests`.
+
 </details>
 
 ## Check your work
@@ -176,3 +332,7 @@ Nothing to remove. The portal is deployed; module 04 signs in to it.
 | `sqlplus: command not found` | a shell from before the image's profile was read | open a new terminal |
 | `ORA-28000: The account is locked` | ten wrong passwords in a row | as SYSTEM: `alter user portal_lab account unlock;` |
 | `/requests` answers `404` after the deployment | the settings file is not readable by `tomcat`, or is not well-formed | `sudo journalctl -u tomcat -n 200`, look for `requests.xml` |
+
+---
+
+[← Module 02](../m02/README.md) · [All modules](../README.md) · [Module 04 →](../m04/README.md)

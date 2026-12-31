@@ -6,6 +6,60 @@
 
 **Time:** 2 hours · **Day 2, session 1**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["Nginx<br/>proxy"]
+  T1["Tomcat<br/>+ the portal"]
+  T2["Tomcat<br/>node 2"]
+  LDAP[("directory (LDAP)<br/>people and roles")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class LDAP today
+  class T1,DB there
+  class B,PX,T2,MQ,W later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: today is about the line between Tomcat and the directory: what Tomcat asks, with which account, and what the directory answers.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · Read the directory<br/>as Tomcat does"] --> E2["2 · A sign-in<br/>is a bind"] --> E3["3 · What each realm<br/>setting asks"] --> E4["4 · A new colleague<br/>joins"] --> E5["5 · Three people,<br/>three answers"]
+  class E1,E2,E3,E4 there
+  class E5 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Read the directory the way Tomcat does: search for people and groups, and test a sign-in (a "bind").
 - Understand each setting of Tomcat's `JNDIRealm` and what it asks the directory.
@@ -24,6 +78,8 @@ lab status | sed -n 2p
 
 ## Exercise 1: Read the directory as Tomcat does
 
+`Exercise 1 of 5` ●○○○○
+
 Tomcat does not search as an administrator. It has its own account, `portal-reader`, which may read and nothing else.
 
 ```bash
@@ -39,6 +95,10 @@ ldapsearch $R -y <(printf '%s' "$READER_PW") -b ou=groups,dc=lab,dc=example cn u
 
 ## Exercise 2: A sign-in is a "bind"
 
+`Exercise 2 of 5` ●●○○○
+
+> **Predict first.** To check alice's password, does Tomcat read her password out of the directory and compare it?
+
 ```bash
 ALICE_PW=$(lab passwords | awk '$1=="alice"{print $2}')
 A="-x -H ldap://127.0.0.1:1389 -D uid=alice,ou=people,dc=lab,dc=example"
@@ -52,7 +112,27 @@ ldapsearch $A -LLL -y <(printf '%s' "$ALICE_PW") -b uid=bob,ou=people,dc=lab,dc=
 
 **Why it matters.** Tomcat never reads a password out of the directory. It tries to bind as the person with what they typed, and the directory answers yes or no. The directory's own rules decide what alice may see: only herself. For her, bob's entry does not exist; the directory does not even say "not allowed".
 
+```mermaid
+sequenceDiagram
+  actor alice
+  participant T as Tomcat (the realm)
+  participant D as the directory
+  alice->>T: name and password
+  T->>D: as portal-reader: where is uid=alice?
+  D-->>T: her entry's name (the DN)
+  T->>D: bind as that DN with what she typed
+  D-->>T: yes, or "Invalid credentials (49)"
+  T->>D: which groups list her as a member?
+  D-->>T: EMPLOYEE
+  T-->>alice: signed in, with the role EMPLOYEE
+```
+
+*In words: three questions to the directory. Where is this person? Does the directory accept this password for them? Which groups are they in? Tomcat never sees a stored password.*
+
+
 ## Exercise 3: What each realm setting asks
+
+`Exercise 3 of 5` ●●●○○
 
 ```bash
 sudo sed -n '/<Realm/,/\/>/p' /opt/tomcat/base/conf/Catalina/localhost/requests.xml | sed 's/assword="[^"]*"/assword="(hidden)"/'
@@ -70,6 +150,8 @@ sudo sed -n '/<Realm/,/\/>/p' /opt/tomcat/base/conf/Catalina/localhost/requests.
 The two role names are exactly the ones you found in the WAR's `web.xml` in module 02. That is the whole link between the directory and the application.
 
 ## Exercise 4: A new colleague joins
+
+`Exercise 4 of 5` ●●●●○
 
 Dana starts in the Pune depot today. Write her entry as LDIF and add it as the directory's administrator.
 
@@ -93,6 +175,8 @@ ldapwhoami -x -H ldap://127.0.0.1:1389 -D uid=dana,ou=people,dc=lab,dc=example -
 
 The password file must not end with a line break (`tr -d '\n'` above): the LDAP tools take the whole file as the password, and nobody can type a line break into a sign-in page.
 
+> **Predict first.** Dana can bind, and she is in no group yet. What will the portal show her: the sign-in page again, "Access denied", or "My requests"?
+
 In Firefox, sign in to the portal as `dana` with the password in `~/dana.pass` (`cat ~/dana.pass`).
 
 **Expected:** the sign-in is accepted, and the portal answers `403`, "Access denied". Dana is a known person without a role.
@@ -115,6 +199,27 @@ ldapmodify $M -y <(printf '%s' "$ADMIN_PW") -f ~/dana-employee.ldif
 
 ## Exercise 5: Three people, three answers
 
+`Exercise 5 of 5` ●●●●●
+
+```mermaid
+flowchart LR
+  P(["a person asks for a page"]) --> Q1{"Does the directory<br/>accept the sign-in?"}
+  Q1 -->|no| R1["back to the sign-in page"]
+  Q1 -->|yes| Q2{"Do they hold a role<br/>this page asks for?"}
+  Q2 -->|no| R2["403 · Access denied"]
+  Q2 -->|yes| R3["the page"]
+  class R1,R2 bad
+  class R3 good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: two gates. The directory decides whether you are who you say. The role decides whether this page is for you. A known person without the role gets 403.*
+
+
 In Firefox, try each of these, signing out in between:
 
 | Sign in as | Open | Expected |
@@ -127,6 +232,8 @@ In Firefox, try each of these, signing out in between:
 ### Break-fix challenge
 After a "clean-up" of the settings, everyone can still sign in, and everyone gets "Access denied", even bob.
 
+> **Predict first.** Look at the two gates in the diagram above. Which gate still works, and which one fails for everybody?
+
 ```bash
 sudo sed -i 's|roleSearch="(uniqueMember={0})"|roleSearch="(member={0})"|' /opt/tomcat/base/conf/Catalina/localhost/requests.xml
 sudo systemctl restart tomcat
@@ -134,6 +241,16 @@ sleep 10
 ```
 
 **Expected:** `403` for both. The password check still works. What does Tomcat ask the directory now, and what does the directory answer? Try the question yourself with `ldapsearch` before you open the fix.
+
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | everyone can sign in, and everyone gets `403`, even bob |
+| **What works** | the password check (the bind) |
+| **What changed** | a "clean-up" of the realm's settings |
+| **How to test your suspect** | ask the directory Tomcat's own question with `ldapsearch` |
+| **Your suspect** | ................................................ |
 
 <details><summary>The fix</summary>
 
@@ -146,6 +263,30 @@ sleep 10
 ```
 
 **Expected:** `0` groups for `member`, then `cn: EMPLOYEE` and `cn: MANAGER` for `uniqueMember`, and bob is back on the manager's page. This directory's groups are of the kind `groupOfUniqueNames`, whose member attribute is `uniqueMember`. Other directories use `member`. A sign-in that works with roles that are empty is almost always this search.
+</details>
+
+## Ticket LF-105: what changed
+
+|  | Before | Now |
+|---|---|---|
+| Where logins are checked | a file on the server (an audit finding) | the company directory, asked through an account that may only read |
+| A person without a role | nobody had checked | is known, and gets `403` |
+| A new colleague | an edit on the server and a restart | one LDIF entry and one group; nothing restarted |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. Does Tomcat ever read a person's password from the directory?
+2. Dana could sign in and still got "Access denied". What was missing?
+3. Everyone signs in and everyone gets `403`. Where do you look first?
+
+<details><summary>Answers</summary>
+
+1. No. It tries to bind as the person with what they typed; the directory answers yes or no.
+2. A role. She was in no group until you added her to `EMPLOYEE`.
+3. At the role search: which attribute the realm asks for. This directory's groups use `uniqueMember`, not `member`.
+
 </details>
 
 ## Check your work
@@ -174,3 +315,7 @@ Dana stays in the directory. (`lab ldap reset` would bring back the original fou
 | `ldap_add: Already exists (68)` | Dana was added before | nothing; go on |
 | `ldap_modify: Type or value exists (20)` | Dana is in the group already | nothing; go on |
 | everyone signs in and gets 403 | the role search finds no group | the break-fix above |
+
+---
+
+[← Module 04](../m04/README.md) · [All modules](../README.md) · [Module 06 →](../m06/README.md)

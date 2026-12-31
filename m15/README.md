@@ -6,6 +6,60 @@
 
 **Time:** 1.5 hours · **Day 4, session 3**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["portal-proxy<br/>container"]
+  T1["portal1<br/>container"]
+  T2["portal2<br/>container"]
+  LDAP[("portal-ldap<br/>directory")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class T1,T2 today
+  class PX,LDAP,DB,MQ,W there
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the pieces are those of module 14. Today the two nodes are made again, one at a time, with almost every right taken away.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · Scan the image<br/>you ship"] --> E2["2 · What a node<br/>may do today"] --> E3["3 · Take it away,<br/>on node 2"] --> E4["4 · Node 1,<br/>and proof"] --> E5["5 · A limit you<br/>do not get"]
+  class E1,E2,E4,E5 there
+  class E3 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Scan an image archive for known vulnerabilities, without the internet, and read the result.
 - Take away what a container does not need: capabilities, new privileges, a writable file system, unlimited memory and processes.
@@ -22,6 +76,10 @@ lab check m14 | tail -1
 **Expected:** `PASS  module 14: every check passed`.
 
 ## Exercise 1: Scan the image you ship
+
+`Exercise 1 of 5` ●○○○○
+
+> **Predict first.** The scanner will report findings rated HIGH. Where do you expect them: in what you added to the image, or in the base image under it?
 
 The scanner reads the archive of module 12, the exact file you would hand over. Its database of known vulnerabilities is on this machine; nothing is fetched.
 
@@ -41,6 +99,8 @@ Read the file (`less ~/portal-stack/scan-1.0.txt`). For each finding it names th
 
 ## Exercise 2: What a node may do today
 
+`Exercise 2 of 5` ●●○○○
+
 ```bash
 podman exec portal2 sh -c 'id -un; grep -E "^CapBnd|^NoNewPrivs" /proc/1/status; touch /usr/local/tomcat/webapps/x && echo "the application folder: writable"; cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/pids.max'
 podman exec portal2 rm /usr/local/tomcat/webapps/x
@@ -49,6 +109,26 @@ podman exec portal2 rm /usr/local/tomcat/webapps/x
 **Expected:** `portal` (not root: module 11); a `CapBnd` that is not zero; `NoNewPrivs: 0`; `the application folder: writable`; `max` for memory, and `2048` for processes. Somebody who gets in as `portal` can replace the application the node serves (Tomcat's own program folders belong to root; `webapps` does not), fill the memory of the whole machine, and keep any privilege a faulty program would hand out.
 
 ## Exercise 3: Take it away, on node 2
+
+`Exercise 3 of 5` ●●●○○
+
+```mermaid
+flowchart LR
+  A["node 2 is removed<br/>and made again, hardened"] --> B{"node 2<br/>healthy?"}
+  B -->|"yes"| C["node 1 is removed<br/>and made again, hardened"] --> D["both hardened:<br/>people worked throughout"]
+  B -->|"no"| F["stop here.<br/>Node 1 still serves, unchanged"]
+  class A,C today
+  class D good
+  class F bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: a container's options are fixed when it is made, so hardening means making it again. One node at a time: the other keeps serving, and a mistake hits one node only.*
+
 
 A container's options are fixed when it is made. Hardening a node means making it again. Node 2 first; node 1 keeps serving.
 
@@ -94,6 +174,16 @@ podman ps --filter name=portal --format '{{.Names}}  {{.Status}}' | sort
 
 **Expected:** a mix of `200` and `404` (on the test run `200 200 404 200 404 404`): about every second visitor gets "not found". And the status says it: `portal2  Up About a minute (unhealthy)`. The proxy keeps sending people to node 2, because for a proxy a `404` is an answer, not a failure. Find the reason before you open the fix; node 2 logs it at its start.
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | about every second visitor gets `404` |
+| **What Podman says** | `portal2  Up About a minute (unhealthy)` |
+| **What changed** | node 2 was made again, with a read-only file system |
+| **Where to look** | what node 2 said while starting |
+| **Your suspect** | ................................................ |
+
 <details><summary>The fix</summary>
 
 ```bash
@@ -114,9 +204,28 @@ podman healthcheck run portal2 </dev/null && echo "portal2 says: healthy"
 **Expected:** `0`; six times `200`; `portal2 says: healthy`.
 
 `Up` means the process runs. It did, the whole time, serving 404. Only a check that asks for a real page told the truth. Note also what the health check does *not* do: it did not stop the proxy from using the node. It is a signal for you and your monitoring.
+
+```mermaid
+flowchart LR
+  U["Up"] --> U1["the process runs"]
+  H["healthy"] --> H1["a real page answered<br/>the health check"]
+  P["the proxy sends<br/>people there"] --> P1["the node answered at all:<br/>a 404 is an answer"]
+  class U1,P1 bad
+  class H1 good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: three words that sound alike and mean different things. Only the health check asked for a real page, so only it told the truth.*
+
 </details>
 
 ## Exercise 4: Node 1, and proof
+
+`Exercise 4 of 5` ●●●●○
 
 Node 2 is back and healthy. Now node 1, the same way; then look at what a node may do now.
 
@@ -143,12 +252,44 @@ echo "signed in on $HERE; $OTHER knows the session: $(podman exec $OTHER curl -s
 
 ## Exercise 5: A limit this machine does not give you
 
+`Exercise 5 of 5` ●●●●●
+
+> **Predict first.** You are not root. Which of these limits can Podman set for your containers: memory, number of processes, processor time?
+
 ```bash
 podman run --rm --cpus 1 docker.io/library/debian:12-slim true 2>&1 | grep -o 'controller `cpu` is not available' || true
 podman info --format 'a container of yours can be limited in: {{.Host.CgroupControllers}}'
 ```
 
 **Expected:** ``controller `cpu` is not available``, and `[memory pids]`. Without root, Podman can only set the limits the system administrator has handed to your user. On this machine that is memory and the number of processes, not processor time. Know this before you promise a CPU limit: ask for it (`Delegate=` in the systemd unit of user sessions), or run that container with root's Podman.
+
+## Ticket LF-115: what changed
+
+| Somebody gets into a node | This morning | Now |
+|---|---|---|
+| The user | `portal`, not root | `portal`, not root |
+| Capabilities | a set that is not zero | none |
+| Gaining new privileges | possible | switched off |
+| The file system | writable: the application could be replaced | read-only; `/tmp` is memory |
+| Memory, processes | no limit, 2048 | 768 MB, 256 |
+| Health |  | each node reports its own |
+| The image |  | scanned; the findings are in the base image |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. A scan finds HIGH vulnerabilities in the base image. What is the fix?
+2. A container is `Up` and serves `404` to every second visitor. Which signal told the truth?
+3. Does an unhealthy node stop getting visitors from the proxy?
+
+<details><summary>Answers</summary>
+
+1. Not a patch inside the container: a rebuild on a newer base image, a new tag, a new scan, and a replacement of the containers.
+2. The health check, which asks for a real page: `(unhealthy)`. `Up` only means the process runs.
+3. No. The health check is a signal for you and your monitoring; for the proxy a `404` is an answer.
+
+</details>
 
 ## Check your work
 
@@ -170,3 +311,7 @@ Nothing to remove.
 | a node ends at once with status 137 | the memory limit is below what the JVM needs | `--memory` must be well above `-Xmx` (512 MB) |
 | `502` after a node was made again | the node was made without `--ip` | make it with `hnode NAME 101` or `102` |
 | the scan prints nothing | the archive of module 12 is missing | `ls -lh ~/portal-image/portal-1.0.tar`; module 12, Exercise 4 |
+
+---
+
+[← Module 14](../m14/README.md) · [All modules](../README.md) · [Module 16 →](../m16/README.md)

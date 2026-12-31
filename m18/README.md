@@ -6,6 +6,60 @@
 
 **Time:** 1.25 hours · **Day 5, session 2**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["portal-proxy<br/>container"]
+  T1["portal1<br/>container"]
+  T2["portal2<br/>container"]
+  LDAP[("portal-ldap<br/>directory")]
+  DB[("Oracle database<br/>service FREEPDB1")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class DB,T1,T2 today
+  class PX,LDAP,MQ,W there
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: today is about the line from the two nodes to the database: how a name in the application becomes a connection, and what happens when that line points to the wrong place.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · From a name to<br/>a connection"] --> E2["2 · One decision,<br/>two rows"] --> E3["3 · The wrong<br/>database"]
+  class E1,E2 there
+  class E3 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Follow a request from the name `jdbc/PortalDB` to rows in two tables.
 - See that a decision and its outbox event are written together.
@@ -20,6 +74,26 @@ lab check m17 | tail -1
 **Expected:** `PASS  module 17: every check passed`.
 
 ## Exercise 1: From a name to a connection
+
+`Exercise 1 of 3` ●○○
+
+```mermaid
+flowchart LR
+  APP["the application asks for<br/>jdbc/PortalDB"] --> SET["the settings file (yours):<br/>address · user portal_lab ·<br/>password = a name only"]
+  SEC[("the secret<br/>db-password")] -.->|"filled in at start"| SET
+  SET --> POOL["a pool per node<br/>at most 5 each"]
+  POOL --> ORA[("host.containers.internal:1521<br/>service FREEPDB1")]
+  class SET,POOL today
+  class APP,ORA,SEC there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the application knows one name. The settings file turns it into an address and a user, the secret adds the password at start, and each node keeps a pool of at most five connections.*
+
 
 The application asks for `jdbc/PortalDB`. Everything else is yours:
 
@@ -37,6 +111,10 @@ SQL
 **Expected:** the address `//host.containers.internal:1521/FREEPDB1`, the user `portal_lab`, a password that is only a name (`${DB_PASSWORD}`), `maxTotal="5"`; and from the database's side: connections from the machines `portal1` and `portal2`, at most 5 each. The DBA sees your containers by their host names. That is one more reason to give them names.
 
 ## Exercise 2: One decision, two rows
+
+`Exercise 2 of 3` ●●○
+
+> **Predict first.** Bob approves a request and does **not** publish. How many rows does that one click write, and in which tables?
 
 In Firefox: sign in as `charlie`, create the request `Label printer` with the details `For the returns desk`. Sign out; as `bob`, approve it. Do **not** publish yet.
 
@@ -61,7 +139,11 @@ SQL
 
 ## Exercise 3: The wrong database
 
+`Exercise 3 of 3` ●●●
+
 ### Break-fix challenge
+> **Predict first.** The edit makes the address end in the name of another service that really exists on the same database server. Which kind of error do you expect: "no such service", "nothing listens", or something else?
+
 This morning, according to the ticket, somebody edited the settings. Apply that edit, the way they did (both nodes, one at a time):
 
 ```bash
@@ -73,6 +155,16 @@ podman restart portal2 >/dev/null; sleep 25
 
 **Expected:** the nodes are healthy and alice signs in, but `FAIL  her page shows her requests (database)`, and with it the line about the other node, which asks for the same page. You know the edit, because you made it. The person on call would not. Diagnose it as they would have to: from the logs, and from your checkpoint. What does the error message say is wrong, and is that true?
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | the nodes are healthy, alice signs in, and her page of requests fails |
+| **Proven healthy** | the proxy, the nodes, the directory |
+| **You know the edit** | the person on call would not. Diagnose as they would |
+| **Their tools** | the error number in a node's log, and a `diff` against the checkpoint of module 16 |
+| **Your suspect** | ................................................ |
+
 <details><summary>The fix</summary>
 
 ```bash
@@ -81,6 +173,25 @@ tar -xzOf ~/checkpoints/day4/portal-stack.tgz portal-stack/conf/requests.xml | d
 ```
 
 **Expected:** `ORA-01017: invalid credential or not authorized`, and a `diff` of exactly one line: the address ends in `/FREE` where the checkpoint has `/FREEPDB1`.
+
+
+```mermaid
+flowchart LR
+  N["a node, user portal_lab,<br/>the RIGHT password"] -->|"address ends in /FREE"| CDB[("service FREE<br/>the container database:<br/>portal_lab does not exist here")]
+  N -->|"address ends in /FREEPDB1"| PDB[("service FREEPDB1<br/>portal_lab lives here")]
+  CDB --> E["ORA-01017<br/>invalid credential"]
+  PDB --> OK["connected"]
+  class E,CDB bad
+  class OK,PDB good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the same database server answers under two service names. The user exists in only one of them, so the wrong name produces a password error although the password is right.*
+
 
 The message says "wrong password". The password is right. `FREE` is a real service of the same database server, the container database itself, and the user `portal_lab` does not exist there. An error message tells you what the *other side* saw, not what you did wrong. The checkpoint told you in one line what had changed; without it you would be resetting a password now.
 
@@ -127,6 +238,31 @@ SQL
 
 **Expected:** `Notification recorded ...` for the request, `WAITING` 0, and `SENT` equal to `NOTIFIED`.
 
+## Ticket LF-118: what you showed
+
+| The DBA asked | You showed |
+|---|---|
+| "find it" | `ORA-01017` in the log, and a `diff` of exactly one line against the checkpoint |
+| "put it right" | the settings file restored from the checkpoint, node by node; the smoke test passes |
+| "show me that a request really lands in my tables" | `Dock light`, created today, behind `:1521/FREEPDB1` |
+| nothing left waiting | `WAITING` 0, and `SENT` equal to `NOTIFIED` |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. The log says "invalid credential", and the password is right. How can that be?
+2. What made the faulty line easy to find?
+3. Why does an approval write two rows at once?
+
+<details><summary>Answers</summary>
+
+1. An error message tells you what the other side saw. The address pointed to another service of the same server, where this user does not exist.
+2. The checkpoint of module 16: a `diff` of the running settings against it showed exactly one line.
+3. The decision and its outbox event are one transaction: both or neither. The application never has to hope that database and broker succeed at the same moment.
+
+</details>
+
 ## Check your work
 
 ```bash
@@ -145,3 +281,7 @@ Nothing to remove.
 | `ORA-12514` | a service name that does not exist at all | the address in `requests.xml` |
 | the page answers `503` after the restore | the node was not restarted | `podman restart portal1`, wait, then `portal2` |
 | `SP2-0640: Not connected` | the password variable is empty in this terminal | run the `PORTAL_PW=` or `ADMIN_PW=` line again |
+
+---
+
+[← Module 17](../m17/README.md) · [All modules](../README.md) · [Module 19 →](../m19/README.md)

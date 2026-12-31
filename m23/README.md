@@ -6,6 +6,59 @@
 
 **Time:** 1 hour · **Day 5, session 7** · the assessment. The auditor reads `~/handover/`; nothing else counts.
 
+## Where you are
+
+The whole portal. Today every piece is in play, and at four o'clock it is yours.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["portal-proxy<br/>container · port 443"]
+  T1["portal1<br/>container"]
+  T2["portal2<br/>container"]
+  LDAP[("portal-ldap<br/>directory")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class PX,T1,T2,LDAP,DB,MQ,W today
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the whole portal, for the last time. One request goes through every piece, one must not, and then you hand it over.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · One request,<br/>start to end"] --> E2["2 · What must<br/>not happen"] --> E3["3 · A checkpoint, and<br/>the auditor's test"] --> E4["4 · The hand-over"]
+  class E1,E2,E4 there
+  class E3 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Show the whole path once more, with one query as proof.
 - Show what must *not* happen: a rejected request sends nothing.
@@ -23,6 +76,33 @@ ls ~/handover
 **Expected:** `PASS  module 22: every check passed`, `PASS  smoke test, ...`, and the files `01-baseline.txt` to `06-performance.txt` with `smoke.sh`.
 
 ## Exercise 1: One request, start to end
+
+`Exercise 1 of 4` ●○○○
+
+```mermaid
+sequenceDiagram
+  actor charlie
+  actor bob
+  participant P as portal-proxy
+  participant N as portal1 / portal2
+  participant D as portal-ldap
+  participant O as database
+  participant Q as broker
+  participant W as payroll's worker
+  charlie->>P: Forklift battery
+  P->>N: to a node
+  N->>D: who is charlie?
+  N->>O: a row, PENDING
+  bob->>N: approve
+  N->>O: APPROVED + event (one transaction)
+  bob->>N: Publish next event
+  N->>Q: the event
+  Q->>W: taken
+  W->>O: notified
+```
+
+*In words: one request touches every piece you built this week, in this order: proxy, node, directory, database, broker, worker, and the database again.*
+
 
 In Firefox: as `charlie`, create `Forklift battery` with the details `Truck 3 does not last a shift`. As `bob`: approve it, and press **Publish next event**.
 
@@ -52,6 +132,10 @@ SQL
 
 ## Exercise 2: What must not happen
 
+`Exercise 2 of 4` ●●○○
+
+> **Predict first.** Bob rejects a request and then presses **Publish next event**. What does the portal answer?
+
 As `charlie`, create `Coffee machine` with the details `For the dispatch office`. As `bob`: **reject** it, and press **Publish next event**.
 
 ```bash
@@ -61,6 +145,8 @@ trace "Coffee machine" | tee -a ~/handover/07-end-to-end.txt
 **Expected:** the portal answers `No pending event.`, and the row reads `Coffee machine`, `charlie`, `REJECTED`, `bob`, `none`, `nothing`. A rejection writes no event, so payroll can never hear of it. A system is also judged by what it does not do.
 
 ## Exercise 3: A checkpoint, and the auditor's test
+
+`Exercise 3 of 4` ●●●○
 
 You changed the stack today (the proxy's timeout, a second settings file). The checkpoint of day 4 does not know that. Take today's:
 
@@ -77,6 +163,8 @@ chmod 600 $C/*; ls $C
 ### Break-fix challenge
 The auditor leans over and deletes a file: "Show me that you can restore."
 
+> **Predict first.** A settings file of the running proxy is deleted on the host. Does the portal fail now? If not now, when?
+
 ```bash
 rm ~/portal-stack/proxy/portal.conf
 podman exec portal-proxy nginx -t 2>&1 | tail -1
@@ -84,6 +172,16 @@ curl -sk -o /dev/null -w 'the portal: %{http_code}\n' https://localhost/requests
 ```
 
 **Expected:** `test is successful` and `the portal: 200`. The running proxy still holds the file it was started with, so nothing has failed yet. It fails at the next restart of the proxy, or of the machine: tonight. You have two checkpoints. Restore the file, and prove that it is the right one, before you open the fix.
+
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | none yet: `test is successful`, and `the portal: 200` |
+| **When it will fail** | at the next restart of the proxy, or of the machine: tonight |
+| **What you have** | two checkpoints: day 4 and day 5 |
+| **The question** | which one do you restore from, and how do you prove it was the right one? |
+| **Your suspect** | ................................................ |
 
 <details><summary>The fix</summary>
 
@@ -97,10 +195,29 @@ podman exec portal-proxy grep -c proxy_connect_timeout /etc/nginx/conf.d/default
 
 **Expected:** `day4: ... 0` and `day5: ... 1`; then `1` in the running proxy, and the smoke test passes.
 
+
+```mermaid
+flowchart LR
+  D4["the checkpoint of day 4"] --> R4["the proxy starts, the portal answers,<br/>the smoke test passes"] --> L["and the 2-second timeout<br/>of module 21 is gone, unnoticed"]
+  D5["the checkpoint of day 5"] --> R5["the proxy starts, the portal answers,<br/>the smoke test passes"] --> K["and the timeout is there:<br/>you checked for it"]
+  class L bad
+  class K good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: both checkpoints give a portal that looks fine. Only one of them holds today's change. A restore is finished when you have checked for the newest change, not when the service is up.*
+
+
 The file from day 4 would have "worked": the proxy starts, the portal answers, the smoke test passes. And the 2-second timeout of module 21 would be gone without anyone noticing, until a node stops at night and somebody waits 40 seconds. A restore is only as good as the date of the checkpoint. Take one after every change you want to keep.
 </details>
 
 ## Exercise 4: The hand-over
+
+`Exercise 4 of 4` ●●●●
 
 Write the page the auditor signs for. Put your own name in the first line.
 
@@ -133,6 +250,49 @@ echo "passwords in the evidence: $(cat ~/handover/*.txt ~/handover/smoke.sh | gr
 
 A hand-over without open points is not believed. Yours are specific, each with the place where it was found.
 
+## Ticket LF-123: what you hand over
+
+| The auditor asked | You showed |
+|---|---|
+| "one request, start to end" | `Forklift battery`: approved, sent, notified, in one row |
+| what must not happen | `Coffee machine`: rejected, no event, payroll hears nothing |
+| "your evidence" | seven files in `~/handover`, with no password in them |
+| a restore, under the auditor's eyes | from the right checkpoint, and proven by the change it had to contain |
+| honesty | five open points, each with the place where it was found |
+
+## The week, in one line
+
+```mermaid
+flowchart LR
+  D1["Day 1<br/>installed by hand:<br/>Tomcat, the portal,<br/>its database"] --> D2["Day 2<br/>directory, broker,<br/>HTTPS in front"] --> D3["Day 3<br/>measured, clustered,<br/>put in an image"] --> D4["Day 4<br/>moved into containers,<br/>hardened, released"] --> D5["Day 5<br/>run like production,<br/>and handed over"]
+  class D1,D2,D3,D4 there
+  class D5 today
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: you installed it by hand, secured and connected it, measured and clustered it, moved it into containers, and ran it for a day as its owner.*
+
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. After a restore the service is up and the smoke test passes. Are you finished?
+2. Why does a rejected request never reach payroll?
+3. Why does a good hand-over list open points?
+
+<details><summary>Answers</summary>
+
+1. Not yet. Check that the newest change is there. An older checkpoint also gives a working portal, without it.
+2. A rejection writes no event. There is nothing to publish.
+3. A hand-over without open points is not believed. Specific ones, each with the place where it was found, show that somebody looked.
+
+</details>
+
 ## Check your work
 
 ```bash
@@ -152,3 +312,7 @@ Nothing to remove. The folder `~/handover` is what you leave behind.
 | the row for `Coffee machine` says `PENDING` in the column `request` | it was not rejected yet | reject it as `bob` |
 | the proxy does not start after the restore | the file was restored empty (a typing error in the `tar` line) | `wc -l ~/portal-stack/proxy/portal.conf`; restore again |
 | `passwords in the evidence` is not 0 | a password was pasted into a file | find it (`grep -lFf <(lab passwords \| awk 'NR>2{print $2}') ~/handover/*`), remove the line |
+
+---
+
+[← Module 22](../m22/README.md) · [All modules](../README.md)

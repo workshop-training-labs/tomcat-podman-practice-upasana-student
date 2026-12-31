@@ -6,6 +6,60 @@
 
 **Time:** 2 hours · **Day 3, session 4** · guided lab with recap
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["Nginx proxy"]
+  T1["Tomcat node1"]
+  T2["Tomcat node2"]
+  LDAP[("directory<br/>(LDAP)")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class T1,T2,PX today
+  class LDAP,DB,MQ,W there
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: no new piece. Today the two nodes and the proxy are put under load, one node is stopped in the middle of it, and the image of module 11 is archived.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · The same Monday,<br/>on two nodes"] --> E2["2 · Stop a node<br/>under load"] --> E3["3 · One person,<br/>seen closely"] --> E4["4 · The image,<br/>known-good"] --> E5["5 · Nothing delivered<br/>was changed"]
+  class E1,E2,E4,E5 there
+  class E3 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Measure the two-node portal with the same test as in module 09, and compare.
 - Stop a node in the middle of a load test and read what the users saw.
@@ -23,6 +77,26 @@ systemctl is-active tomcat tomcat2
 **Expected:** `PASS  module 11: every check passed`, and `active` twice.
 
 ## Exercise 1: The same Monday, on two nodes
+
+`Exercise 1 of 5` ●○○○○
+
+> **Predict first.** Two nodes now do the work of one. Will the load test of module 09 be faster, slower or the same?
+
+```mermaid
+flowchart LR
+  A["restart node 1"] --> B{"node 1 answers<br/>again?"} -->|yes| C["restart node 2"] --> D{"node 2 answers<br/>again?"} -->|yes| E["done:<br/>nobody was signed out"]
+  B -->|"not yet"| B
+  class A,C today
+  class E good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: a cluster is restarted one node at a time, waiting for each to be back, so that one node always holds everybody's sessions.*
+
 
 Restart the cluster the way a cluster is restarted: one node, wait until it is back, then the other. Then the test of module 09.
 
@@ -42,6 +116,29 @@ cd ~
 **Why one node at a time.** On the test machine the same test was also run after `systemctl restart tomcat tomcat2`, both at once. In 3 of 4 such runs about 1 to 3 of 100 requests failed: a few sign-ins hung for 30 seconds, and the nodes logged `Session id mismatch, not executing the delta request`. After a restart of one node at a time: 4 of 4 runs without an error. Two nodes that start together both ask each other for the sessions the other does not have yet. A rolling restart is not a courtesy; it is the only tested way.
 
 ## Exercise 2: Stop a node under load
+
+`Exercise 2 of 5` ●●○○○
+
+```mermaid
+flowchart LR
+  L(["100 people, about 10 seconds"]) --> P["proxy"]
+  P --> N1["node 1"]
+  P --> N2["node 2"]
+  N2 --> X(["stops after 5 seconds"])
+  X -.->|"requests inside node 2<br/>at that instant may fail"| F["a few errors, or none"]
+  X -->|"everyone else"| N1
+  N1 --> OK["answered, with the copied sessions"]
+  class X bad
+  class OK good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: when node 2 stops under load, only requests that were inside it at that instant can fail. Everything after is answered by node 1, which already has the sessions.*
+
 
 The test runs for about ten seconds. Five seconds in, node 2 stops.
 
@@ -67,6 +164,8 @@ Requests that were inside node 2 at the instant it stopped can fail; everything 
 
 ## Exercise 3: One person, seen closely
 
+`Exercise 3 of 5` ●●●○○
+
 Start node 2 again, then repeat the test of module 10 in Firefox: sign in as `charlie` at `https://localhost/requests/`, create a request `Hand truck`, and leave the page open.
 
 ```bash
@@ -91,6 +190,8 @@ systemctl is-active tomcat tomcat2
 ### Break-fix challenge
 A colleague redeployed node 2 last night, "from the staging folder, as in the runbook of day 1". This morning everything looks fine: both services are active, the portal answers, every page works.
 
+> **Predict first.** Both services are active and every page works. Is that a test of a cluster? What would be?
+
 ```bash
 sudo systemctl stop tomcat2
 sudo rm -rf /opt/tomcat/base2/webapps/requests /opt/tomcat/base2/webapps/requests.war
@@ -114,6 +215,16 @@ knows
 
 **Expected:** `sign-in on node 1: 303` and `node 2 knows this session: 0`. Find the reason before you open the fix. Node 2 says something about it, and the two nodes differ in one file.
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | none. `active`, `active`, `200` |
+| **Your proof that something is wrong** | a session made on node 1 is unknown on node 2: `0` |
+| **What changed** | node 2 was redeployed last night, "as in the runbook of day 1" |
+| **Clues** | node 2 says something in its log; the two nodes differ in one file |
+| **Your suspect** | ................................................ |
+
 <details><summary>The fix</summary>
 
 ```bash
@@ -134,6 +245,8 @@ A cluster that does not copy sessions looks exactly like one that does, until a 
 </details>
 
 ## Exercise 4: The image, known-good
+
+`Exercise 4 of 5` ●●●●○
 
 The image you built in module 11 gets a second name that says what it is, and an archive that can be carried to another machine.
 
@@ -156,6 +269,8 @@ cd ~
 
 ## Exercise 5: Nothing delivered was changed
 
+`Exercise 5 of 5` ●●●●●
+
 ```bash
 sha256sum /opt/lab/kit/prebuilt/requests.war /opt/tomcat/staging/requests.war | cut -c1-64 | uniq | wc -l
 C=$(sha256sum < /opt/lab/kit/prebuilt/requests-cluster.war | cut -c1-64)
@@ -166,6 +281,32 @@ sudo chown tomcat:tomcat /opt/tomcat/backup/conf-*.tgz
 ```
 
 **Expected:** `1`, then three lines: both nodes and the image run the supplied cluster WAR.
+
+## Ticket LF-112: what you showed
+
+| | What you showed |
+|---|---|
+| Load on two nodes | errors 0; slower than one node, because sessions are copied |
+| A node stops under load | the portal ran on, with few or no errors |
+| One person, seen closely | stayed signed in, and his request was there |
+| A cluster that only *looks* like one | found without stopping anything, and fixed |
+| The image | tagged `known-good` and archived, with a checksum |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. Someone asks for "a cluster for performance". What do you say?
+2. How do you test that a cluster copies sessions, without stopping a node?
+3. `portal:1.0` and `portal:known-good` show the same image id. What is a tag?
+
+<details><summary>Answers</summary>
+
+1. Two nodes on one machine did not make the portal faster: they share the same processor and add the work of copying sessions. The second node is for the night when one stops.
+2. Sign in on one node directly and show that session's cookie to the other node. It must know the session.
+3. A second name for the same image, not a copy. It can be moved to another image at any time, which is why the archive has a checksum.
+
+</details>
 
 ## Check your work
 
@@ -196,3 +337,7 @@ Nothing to remove. Keep `~/perf` and `~/portal-image`.
 | `signin: command not found` | the functions were defined in another terminal | define them again (Exercise 3) |
 | `podman save`: `file exists` | the archive is there already | `rm -f portal-1.0.tar` first |
 | `node 2 knows this session: 0` after the fix | node 2 was not restarted, or 25 seconds were not enough for it to join | `sudo journalctl -u tomcat2 -n 30`; try again |
+
+---
+
+[← Module 11](../m11/README.md) · [All modules](../README.md) · [Module 13 →](../m13/README.md)

@@ -6,6 +6,60 @@
 
 **Time:** 1.5 hours · **Day 5, session 5**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["portal-proxy<br/>container"]
+  T1["portal1<br/>container"]
+  T2["portal2<br/>container"]
+  LDAP[("portal-ldap<br/>directory")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class T1,T2,PX today
+  class LDAP,DB,MQ,W there
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: today one setting of the nodes changes, one node at a time, while a person stays signed in. Then a node stops, and the proxy learns not to wait for it.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · The change, and a person<br/>who must not notice"] --> E2["2 · The second node,<br/>with alice on it"] --> E3["3 · A node stops<br/>at night"] --> E4["4 · The way back,<br/>written down"]
+  class E2,E3,E4 there
+  class E1 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Roll one JVM setting out to two nodes without interrupting a signed-in person.
 - Catch a bad setting on the first node, while the second still serves.
@@ -22,6 +76,27 @@ lab check m20 | tail -1
 **Expected:** `PASS  module 20: every check passed` and `PASS  smoke test, ...`.
 
 ## Exercise 1: The change, and a person who must not notice
+
+`Exercise 1 of 4` ●○○○
+
+```mermaid
+flowchart LR
+  A["alice signs in<br/>and stays signed in"] --> B["the change goes to the node<br/>alice is NOT on"]
+  B --> C{"that node<br/>healthy?"}
+  C -->|"no"| S["stop. Nobody was hurt:<br/>it served no one"]
+  C -->|"yes"| D["now the node<br/>alice IS on"] --> E{"alice's page<br/>still 200?"}
+  class B,D today
+  class S bad
+  class E good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: alice is the measuring instrument. The change goes first to the node she is not on; only when that node is healthy does her own node follow, and her page must answer all the while.*
+
 
 The change for today: give the JVM its whole heap at the start (`-Xms512m`, equal to `-Xmx512m`), so that it never has to grow under load. The current settings stay as they are, in `portal.env`: that file is the way back. The new ones go into a second file.
 
@@ -65,6 +140,16 @@ alice
 
 **Expected:** the first node is not `(healthy)`: it shows `Exited (1) Less than a second ago`, however often you look. And `alice's page: 200`. Find the reason in the node's own words before you open the fix.
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | the changed node shows `Exited (1) Less than a second ago`, however often you look |
+| **What still works** | `alice's page: 200` |
+| **What changed** | one settings file, one value: `-Xms` |
+| **Where to look** | the node's own words: its log |
+| **Your suspect** | ................................................ |
+
 <details><summary>The fix</summary>
 
 ```bash
@@ -90,6 +175,10 @@ alice
 
 ## Exercise 2: The second node, with alice on it
 
+`Exercise 2 of 4` ●●○○
+
+> **Predict first.** Now the node alice is on is replaced. Will she have to sign in again?
+
 ```bash
 hnode $SECOND $S ~/portal-stack/portal-b.env; sleep 5
 alice
@@ -102,6 +191,33 @@ alice
 **Expected:** five seconds after her node was replaced: `alice's page: 200`. She did not sign in again. Either the proxy sent her to the other node, which had a copy of her session; or, as on the test run, the new container was up within those seconds, fetched the sessions from its partner while starting, and answered under the old name. Both are the cluster working. Then both nodes `(healthy)`, both with `-Xms512m`, and alice still `200`.
 
 ## Exercise 3: A node stops at night
+
+`Exercise 3 of 4` ●●●○
+
+> **Predict first.** In module 12 a stopped Tomcat cost the visitors nothing: the proxy moved on at once. A stopped *container*: the same?
+
+```mermaid
+flowchart TB
+  subgraph M12["module 12 · a stopped Tomcat service"]
+    direction LR
+    P1["proxy"] -->|"connect"| H1["the machine answers:<br/>connection refused"] --> N1["the proxy moves on at once"]
+  end
+  subgraph M21["today · a stopped container"]
+    direction LR
+    P2["proxy"] -->|"connect"| H2["the address is gone:<br/>nothing answers, not even no"] --> N2["the proxy waits until<br/>its patience runs out"]
+  end
+  M12 ~~~ M21
+  class N1 good
+  class N2 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: a refusal is fast and silence is slow. A stopped service still has a machine that says no; a stopped container has no address left, so the proxy must be told how long to wait.*
+
 
 Stop a node and be eight visitors:
 
@@ -142,6 +258,8 @@ Be honest about these numbers when you report them: a few runs on one machine. T
 
 ## Exercise 4: The way back, written down
 
+`Exercise 4 of 4` ●●●●
+
 ```bash
 { echo "Roll-out, $(date '+%F %H:%M')"
   for c in portal1 portal2; do echo "$c runs: $(podman inspect $c --format '{{range .Config.CreateCommand}}{{.}} {{end}}' | grep -o 'portal[-b]*\.env') $(podman exec $c sh -c 'tr "\0" " " < /proc/1/cmdline' | grep -o '\-Xms[0-9a-z]*') image $(podman inspect $c --format '{{.ImageName}}')"; done
@@ -153,6 +271,32 @@ Be honest about these numbers when you report them: a few runs on one machine. T
 ```
 
 **Expected:** both nodes on `portal-b.env` with `-Xms512m` and the image `localhost/portal:known-good`; alice `200`; `unchanged ...: yes`; `proxy_connect_timeout 2s`.
+
+## Ticket LF-121: what you showed
+
+| The on-call engineer asked | You showed |
+|---|---|
+| "change one thing" | `-Xms` equal to `-Xmx`, in a second settings file; the first file is the way back |
+| "one replica at a time, with people signed in" | alice stayed signed in while both nodes were replaced |
+| a faulty change on the way | it hit one node that served nobody; the portal stayed up |
+| "when a node stops at night, nobody should wait" | the proxy now gives up on a silent node after 2 seconds. On the test machine the longest wait fell from up to 42 seconds to about 3: a few runs on one machine, a direction and not a guarantee |
+| the way back | written down, with both settings files kept |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. `-Xms512` instead of `-Xms512m`. What does the JVM do, and what does the restart policy do with that?
+2. Why was nobody hurt by that mistake?
+3. You changed the proxy's file with `sed -i` and reloaded. Why did the running proxy not see the change?
+
+<details><summary>Answers</summary>
+
+1. 512 bytes is too small a heap, so the JVM refuses to start. The policy `always` starts it again and again: `Exited (1)` however often you look.
+2. The change went to one node, and that node was serving nobody. The proxy got no answer from it and used the other.
+3. `sed -i` writes a new file under the old name. A file mounted alone is tied to the file, not to the name: the container still holds the old one until it is restarted.
+
+</details>
 
 ## Check your work
 
@@ -173,3 +317,7 @@ Nothing to remove. `~/perf/stack.jar` is alice's session; module 22 does not nee
 | `alice's page: 200, on` nothing, or she gets the sign-in form | both nodes were replaced within seconds, so no copy of the session was left | sign her in again; wait until the first node is healthy before the second |
 | `502` after the proxy restart | it restarted while a node was starting | wait 20 seconds |
 | the proxy does not start after the edit | a typing error in `portal.conf` | `podman logs portal-proxy \| tail -3`; correct; `podman restart portal-proxy` |
+
+---
+
+[← Module 20](../m20/README.md) · [All modules](../README.md) · [Module 22 →](../m22/README.md)

@@ -6,6 +6,60 @@
 
 **Time:** 2 hours · **Day 3, session 1**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["Nginx<br/>proxy"]
+  T1["Tomcat<br/>threads, memory, logs"]
+  T2["Tomcat<br/>node 2"]
+  LDAP[("directory<br/>(LDAP)")]
+  DB[("Oracle database<br/>the pool under load")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class T1,DB today
+  class PX,LDAP,MQ,W there
+  class B,T2 later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: today you watch Tomcat and its database pool under load: first measure, then change one setting, then measure again.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · Four logs,<br/>four questions"] --> E2["2 · Ask the<br/>running JVM"] --> E3["3 · The test plan"] --> E4["4 · Monday at nine<br/>(a real fault)"] --> E5["5 · The same Monday,<br/>after the change"] --> E6["6 · Write it down<br/>and keep it"]
+  class E1,E2,E3,E5,E6 there
+  class E4 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Know which log answers which question, and switch on the garbage collection log.
 - Ask a running JVM about its memory and threads with `jcmd`, without stopping it.
@@ -22,6 +76,8 @@ lab check m08 | tail -1
 **Expected:** `PASS  module 08: every check passed`.
 
 ## Exercise 1: Four logs, four questions
+
+`Exercise 1 of 6` ●○○○○○
 
 ```bash
 sudo ls /opt/tomcat/base/logs/ | sed 's/[0-9-]\{10\}/DATE/' | sort -u
@@ -48,6 +104,8 @@ sudo head -3 /opt/tomcat/base/logs/gc.log | cut -c1-110
 **Expected:** lines that start with a time and name `G1`: the collector you chose in module 01. `filecount` and `filesize` keep the log from filling the disk: five files of 10 MB, then the oldest is overwritten.
 
 ## Exercise 2: Ask the running JVM
+
+`Exercise 2 of 6` ●●○○○○
 
 `jcmd` talks to a JVM that is running. It must be run as the user the JVM runs as.
 
@@ -76,6 +134,8 @@ curl -s --max-time 10 -u "viewer:$(cat ~/viewer.pass)" "http://127.0.0.1:8080/ma
 
 ## Exercise 3: The test plan
 
+`Exercise 3 of 6` ●●●○○○
+
 A JMeter test plan is supplied: 100 employees sign in and each opens "My requests" 200 times. It goes through the proxy, as real people do.
 
 ```bash
@@ -88,6 +148,10 @@ ls -l ~/perf/load.properties | cut -c1-10
 **Expected:** the plan's steps (sign in once, then "my requests"), and `-rw-------`: the file with the test user's password is yours alone.
 
 ## Exercise 4: Monday at nine
+
+`Exercise 4 of 6` ●●●●○○
+
+> **Predict first.** Every request you made by hand worked, and every check passed. Now 100 people arrive at once on a server nobody has used since the restart. Errors, or none?
 
 On Monday morning the server was restarted at the weekend and nobody has used it yet. Reproduce exactly that:
 
@@ -105,6 +169,8 @@ cd ~
 **If your run shows no errors at all:** that can happen; this fault depends on timing. Run the block once more (the restart matters: the fault shows on a cold start). If it is still clean, go on: the diagnosis below does not need the errors. The database's own count of sign-ins shows the cause more steadily than the errors do: the pool opens and closes connections whether or not the database then refuses some.
 
 ### Break-fix challenge (this one is real too)
+> **Predict first.** The pool may hold at most 10 connections. During the test, how often did the database accept a new sign-in from it: about 10 times, about 100, or several hundred?
+
 Nobody staged this fault. Every request you made by hand worked, and so did every check. Only load shows it. Find the cause before you open the fix. Three places to look: the log for an application's errors, the pool's settings in `requests.xml`, and the database's own count of sign-ins:
 
 ```bash
@@ -114,11 +180,45 @@ sudo grep -oE '(initialSize|maxTotal|maxIdle|minIdle)="[0-9]+"' /opt/tomcat/base
 
 **Expected:** `initialSize="0" maxTotal="10" maxIdle="5" minIdle="1"`, and, if your run had errors, many `ORA-12516: Cannot connect to database. Listener ... does not have a protocol handler`.
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | `503` for some requests under load, on a cold start; by hand everything works |
+| **The pool's settings** | `initialSize="0" maxTotal="10" maxIdle="5" minIdle="1"` |
+| **The log** | `ORA-12516` (if your run had errors) |
+| **The puzzle** | the pool may hold only 10. How can 10 be too many for the database? |
+| **Your suspect** | ................................................ |
+
 <details><summary>The diagnosis and the fix</summary>
 
 ORA-12516 is the database saying "I cannot take another new connection right now". But the pool may hold only 10. How can 10 connections be too many?
 
 Because they are not the same 10. `maxIdle="5"`: whenever more than five connections are free, the pool **closes** the extra ones. Under load the pool goes up to 10, a moment later six are free, one is closed, the next moment 10 are needed again, one is opened. Opening a database connection is expensive (a new process on the database server), and the database cannot open and close them at that rate.
+
+
+```mermaid
+flowchart TB
+  subgraph A["maxIdle 5 · what you measured"]
+    direction LR
+    A1["load: 10 in use"] --> A2["a moment later<br/>6 are free"] --> A3["the pool CLOSES<br/>the extra one"] --> A4["10 needed again:<br/>OPEN a new one"] --> A1
+  end
+  subgraph B["maxIdle 10 · the fix"]
+    direction LR
+    B1["load: 10 in use"] --> B2["6 are free"] --> B3["all stay open"] --> B1
+  end
+  A ~~~ B
+  class A3,A4 bad
+  class B3 good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: with maxIdle 5 the pool keeps closing and re-opening connections under load, hundreds of times, and opening is the expensive part. With maxIdle 10 the same ten connections simply stay.*
+
 
 Measure it. The database counts every sign-in it has ever accepted:
 
@@ -151,6 +251,8 @@ sudo grep -oE '(maxTotal|maxIdle|minIdle)="[0-9]+"' /opt/tomcat/base/conf/Catali
 
 ## Exercise 5: The same Monday, after the change
 
+`Exercise 5 of 6` ●●●●●○
+
 Same test, same cold start. While it runs, take a thread dump: this is what the workers look like when they work.
 
 ```bash
@@ -173,7 +275,26 @@ cd ~
 
 **Why it matters.** One number changed, and you can prove what it did: errors, response times and the database's own count, before and after. That is the whole method: measure, change one thing, measure again. A change without the second measurement is a guess.
 
+```mermaid
+flowchart LR
+  M1["measure<br/>baseline.jtl"] --> C["change ONE thing<br/>maxIdle 5 to 10"] --> M2["measure again<br/>tuned.jtl"] --> D{"better, and<br/>can you prove it?"}
+  D -->|yes| K["keep it, write it down"]
+  D -->|no| U["undo it"]
+  class C today
+  class K good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the method of this module, and of every tuning job: one change between two measurements.*
+
+
 ## Exercise 6: Write it down and keep it
+
+`Exercise 6 of 6` ●●●●●●
 
 ```bash
 sudo grep -c 'Pause' /opt/tomcat/base/logs/gc.log
@@ -186,6 +307,32 @@ ls ~/perf
 **Expected:** a number of pauses, the last one with its length in milliseconds (a few ms: memory is not this server's problem); in `~/perf`: `baseline.jtl`, `tuned.jtl`, `threads-idle.txt`, `threads-load.txt`, `load.properties`.
 
 Your answer to the DBA, in two lines: the pool still holds at most 10; it now keeps them (`maxIdle` 10) and stops opening hundreds of connections on a cold start.
+
+## Ticket LF-109: what changed
+
+|  | Monday at nine, before | After the change |
+|---|---|---|
+| Errors in the load test | some (about 10 of 100 on the test run) | 0 |
+| Sign-ins the database accepted | several hundred | about 10 |
+| `maxTotal`, the DBA's limit | 10 | 10: untouched |
+| What you changed |  | `maxIdle` 5 to 10, `minIdle` 1 to 2 |
+| The evidence |  | `~/perf`: both runs, two thread dumps |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. A server "hangs". What do you take *before* you restart it, and why?
+2. How can a pool limited to 10 connections cause several hundred sign-ins?
+3. The DBA asks whether you need more connections. What is your answer?
+
+<details><summary>Answers</summary>
+
+1. A thread dump: it shows what every thread is doing at that instant. After a restart the evidence is gone.
+2. With `maxIdle` below `maxTotal` the pool closes free connections and opens new ones again under load. They are never the same ten.
+3. No. The pool still holds at most 10; it now keeps them.
+
+</details>
 
 ## Check your work
 
@@ -207,3 +354,7 @@ Keep `~/perf`: module 12 compares against `tuned.jtl`.
 | every sample fails with `404` | `requests.xml` is not well-formed after the edit (an attribute written twice) | restore the "before-tuning" backup, edit again |
 | `logons: command not found` | the function was defined in another terminal | define it again (the fix of Exercise 4) |
 | no `gc.log` | the line in `setenv.sh` has a typing mistake; Tomcat may not start | `sudo journalctl -u tomcat -n 30` |
+
+---
+
+[← Module 08](../m08/README.md) · [All modules](../README.md) · [Module 10 →](../m10/README.md)
