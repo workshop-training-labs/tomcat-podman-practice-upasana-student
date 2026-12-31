@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["portal-proxy<br/>container"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · The change, and a person<br/>who must not notice"] --> E2["2 · The second node,<br/>with alice on it"] --> E3["3 · A node stops<br/>at night"] --> E4["4 · The way back,<br/>written down"]
   class E2,E3,E4 there
@@ -80,6 +82,7 @@ lab check m20 | tail -1
 `Exercise 1 of 4` ●○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   A["alice signs in<br/>and stays signed in"] --> B["the change goes to the node<br/>alice is NOT on"]
   B --> C{"that node<br/>healthy?"}
@@ -197,8 +200,9 @@ alice
 > **Predict first.** In module 12 a stopped Tomcat cost the visitors nothing: the proxy moved on at once. A stopped *container*: the same?
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
-  subgraph M12["module 12 · a stopped Tomcat service"]
+  subgraph M12["module 12 · a stopped Tomcat<br/>service"]
     direction LR
     P1["proxy"] -->|"connect"| H1["the machine answers:<br/>connection refused"] --> N1["the proxy moves on at once"]
   end

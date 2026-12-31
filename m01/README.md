@@ -11,10 +11,11 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
-  T1["Tomcat<br/>(the portal comes in module 02)"]
+  T1["Tomcat<br/>(the portal comes in module<br/>02)"]
   T2["Tomcat<br/>node 2"]
   LDAP[("directory<br/>(LDAP)")]
   DB[("Oracle<br/>database")]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Check and<br/>unpack"] --> E2["2 · Its own folder<br/>CATALINA_BASE"] --> E3["3 · JVM options<br/>in one place"] --> E4["4 · A systemd<br/>service"] --> E5["5 · Prove what<br/>runs"] --> E6["6 · Back up, break,<br/>read, restore"]
   class E1,E2,E3,E4,E5 there
@@ -114,11 +116,12 @@ ls -l /opt/tomcat
 `Exercise 2 of 6` ●●○○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
   O["/opt/tomcat"] --> H["home · a link"]
-  O --> BASE["base · CATALINA_BASE<br/>yours: conf, webapps, logs, work"]
-  H --> V1["apache-tomcat-11.0.30 · CATALINA_HOME<br/>the program · owned by root · Tomcat may only read it"]
-  H -.->|"at the next upgrade the link moves"| V2["apache-tomcat-NEXT"]
+  O --> BASE["base · CATALINA_BASE<br/>yours: conf, webapps, logs,<br/>work"]
+  H --> V1["apache-tomcat-11.0.30 ·<br/>CATALINA_HOME<br/>the program · owned by root<br/>· Tomcat may only read it"]
+  H -.->|"at the next upgrade the link<br/>moves"| V2["apache-tomcat-NEXT"]
   class BASE today
   class V1,H there
   class V2 later
@@ -169,6 +172,7 @@ sudo chmod 750 /opt/tomcat/base/bin/setenv.sh
 `Exercise 4 of 6` ●●●●○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   SD["systemd<br/>tomcat.service"] -->|"starts as user tomcat"| C["catalina.sh run<br/>stays in the foreground"]
   C --> J["the Java process<br/>port 8080"]

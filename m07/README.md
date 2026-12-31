@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx proxy<br/>HTTPS, port 443"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · A certificate"] --> E2["2 · The proxy<br/>(and a real fault)"] --> E3["3 · Redirect<br/>and headers"] --> E4["4 · Tell Tomcat, close<br/>its own door"] --> E5["5 · Remove what<br/>nobody needs"] --> E6["6 · The Manager,<br/>for you only"]
   class E1,E3,E4,E5,E6 there
@@ -199,6 +201,7 @@ In Firefox, open the bookmark **Portal (HTTPS, from module 07)**. Accept the war
 `Exercise 4 of 6` ●●●●○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
   subgraph BEFORE["this morning"]
     direction LR
@@ -289,9 +292,10 @@ sudo chown tomcat:tomcat /opt/tomcat/backup/conf-*.tgz
 ### A habit: test before you reload
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E["edit the proxy's file"] --> T{"nginx -t"}
-  T -->|"test failed"| K["nothing changes:<br/>the last good settings keep serving"]
+  T -->|"test failed"| K["nothing changes:<br/>the last good settings keep<br/>serving"]
   T -->|"successful"| R["systemctl reload nginx"]
   K --> E
   class K,R good

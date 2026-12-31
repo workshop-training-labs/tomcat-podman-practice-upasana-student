@@ -11,6 +11,7 @@
 The whole portal. Today **every** amber piece is in play at once; only the second node is still to come.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx proxy<br/>HTTPS"]
@@ -43,6 +44,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Two requests<br/>from the depot"] --> E2["2 · One approved,<br/>one rejected"] --> E3["3 · Deliver it"] --> E4["4 · Roles hold<br/>over HTTPS"] --> E5["5 · The directory<br/>goes away"]
   class E1,E2,E3,E4 there
@@ -98,6 +100,7 @@ Sign in as `charlie` and create two requests:
 > **Predict first.** Bob approves one request and rejects the other. How many new rows will the outbox have: none, one or two?
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 sequenceDiagram
   actor charlie
   actor bob
@@ -207,10 +210,11 @@ Before you start it again, answer from what you see:
 2. Where does the administrator see the truth?
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   F(["the directory is down"]) --> U["what alice sees:<br/>Sign-in failed"]
   F --> J["the journal:<br/>nothing"]
-  F --> L["localhost.DATE.log:<br/>CommunicationException · Connection refused"]
+  F --> L["localhost.DATE.log:<br/>CommunicationException ·<br/>Connection refused"]
   class U,J bad
   class L good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

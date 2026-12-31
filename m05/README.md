@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Read the directory<br/>as Tomcat does"] --> E2["2 · A sign-in<br/>is a bind"] --> E3["3 · What each realm<br/>setting asks"] --> E4["4 · A new colleague<br/>joins"] --> E5["5 · Three people,<br/>three answers"]
   class E1,E2,E3,E4 there
@@ -113,6 +115,7 @@ ldapsearch $A -LLL -y <(printf '%s' "$ALICE_PW") -b uid=bob,ou=people,dc=lab,dc=
 **Why it matters.** Tomcat never reads a password out of the directory. It tries to bind as the person with what they typed, and the directory answers yes or no. The directory's own rules decide what alice may see: only herself. For her, bob's entry does not exist; the directory does not even say "not allowed".
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 sequenceDiagram
   actor alice
   participant T as Tomcat (the realm)
@@ -202,6 +205,7 @@ ldapmodify $M -y <(printf '%s' "$ADMIN_PW") -f ~/dana-employee.ldif
 `Exercise 5 of 5` ●●●●●
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   P(["a person asks for a page"]) --> Q1{"Does the directory<br/>accept the sign-in?"}
   Q1 -->|no| R1["back to the sign-in page"]

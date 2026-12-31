@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["portal-proxy<br/>takes port 443 today"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · The proxy takes<br/>port 443"] --> E2["2 · Measure, then let<br/>go of the old"] --> E3["3 · People work"] --> E4["4 · A release, and<br/>the way back"] --> E5["5 · A checkpoint"]
   class E1,E2,E3,E5 there
@@ -82,6 +84,7 @@ lab check m15 | tail -1
 > **Predict first.** You are not root, and you ask Podman to publish port 443. Will it?
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
   subgraph B["this morning"]
     direction LR
@@ -194,6 +197,7 @@ SQL
 `Exercise 4 of 5` ●●●●○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   R["release 1.1<br/>to ONE node"] --> T{"test what a person does<br/>on that node alone"}
   T -->|"works"| ALL["release to the other node"]

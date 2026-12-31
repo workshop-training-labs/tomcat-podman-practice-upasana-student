@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["portal-proxy<br/>container"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Four people,<br/>three pages"] --> E2["2 · Give a role,<br/>take it away"] --> E3["3 · The request of<br/>this morning"]
   class E1,E3 there
@@ -133,6 +135,7 @@ signin charlie; page charlie manage/home
 
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 sequenceDiagram
   actor charlie
   participant T as a node (Tomcat)

@@ -11,6 +11,7 @@
 The portal as it runs now. Today's work happens **beside** it: you open the one box that has been a container since day 1 (amber), and you build an image of the portal that nothing uses yet.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Podman<br/>without root"] --> E2["2 · The life of<br/>a container"] --> E3["3 · What is<br/>an image?"] --> E4["4 · The build context,<br/>what stays out"] --> E5["5 · A first<br/>Containerfile"] --> E6["6 · Who runs it,<br/>really?"] --> E7["7 · Tidy up,<br/>keep the image"]
   class E1,E2,E3,E4,E6,E7 there
@@ -81,13 +83,14 @@ podman ps --format '{{.Names}}  {{.Image}}  {{.Status}}'
 `Exercise 1 of 7` ●○○○○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   subgraph C["inside a container"]
     R["user 0 (root)<br/>or user 10001"]
   end
   subgraph H["on the host"]
     S["you: student"]
-    SUB["one of your 65,536 sub user numbers<br/>165536 and up · no name, no rights"]
+    SUB["one of your 65,536 sub user<br/>numbers<br/>165536 and up · no name, no<br/>rights"]
   end
   R -->|"user 0 is really"| S
   R -->|"any other user is really"| SUB
@@ -152,11 +155,12 @@ podman rm web
 `Exercise 3 of 7` ●●●○○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
   subgraph IMG["an image"]
     direction TB
-    SET["settings: which user · which command"]
-    L3["your layers (module 11): a user, the driver, the WAR"]
+    SET["settings: which user · which<br/>command"]
+    L3["your layers (module 11): a<br/>user, the driver, the WAR"]
     L2["Tomcat 11"]
     L1["Java and the base system"]
     SET --- L3 --- L2 --- L1

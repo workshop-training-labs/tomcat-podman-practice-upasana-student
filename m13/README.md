@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · A network<br/>gives names"] --> E2["2 · Ports, from<br/>three places"] --> E3["3 · A pod: one<br/>address"] --> E4["4 · The directory's<br/>data, out"] --> E5["5 · A host folder<br/>in a container"] --> E6["6 · Nothing written,<br/>except where you say"]
   class E1,E2,E3,E4,E6 there
@@ -99,6 +101,7 @@ podman run --rm $N wget -qO- -T 3 http://web1/ 2>&1 | tail -1
 `Exercise 2 of 6` ●●○○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   OUT(["the host, or the<br/>network outside"]) -.-x|"nothing published"| W1
   subgraph NET["portal-net"]
@@ -109,7 +112,7 @@ flowchart LR
     DB[("database<br/>listens on 0.0.0.0:1521")]
     MQ[["broker<br/>listens on 127.0.0.1:61616"]]
   end
-  C -->|"host.containers.internal: open"| DB
+  C -->|"host.containers.internal:<br/>open"| DB
   C -.-x|"closed"| MQ
   class MQ bad
   class DB,W1 good
@@ -170,6 +173,7 @@ In a pod, containers share one network address, so they talk over `localhost` an
 > **Predict first.** You will throw the directory's container away and start a new one. Dana was added in module 05. With a volume: is she still there? And without one?
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
   subgraph B["since day 1"]
     direction LR
@@ -255,12 +259,13 @@ podman run --rm -v ~/mount-demo:/data localhost/portal:1.0 cat /data/settings.tx
 
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   P["the container's process<br/>wants to read your file"] --> G1{"SELinux: is the file<br/>labelled for containers?"}
   G1 -->|"no: user_home_t"| D1["Permission denied"]
   G1 -->|"yes: after :Z"| G2{"the owner: may user 10001<br/>read a file with mode 600?"}
   G2 -->|"no: it is student's"| D2["Permission denied"]
-  G2 -->|"yes: after podman unshare chown"| OK["settings for the portal"]
+  G2 -->|"yes: after podman unshare<br/>chown"| OK["settings for the portal"]
   class D1,D2 bad
   class OK good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

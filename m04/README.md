@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Start the<br/>directory"] --> E2["2 · Sign in, send<br/>a request"] --> E3["3 · Follow it into<br/>the database"] --> E4["4 · Restart,<br/>look again"] --> E5["5 · The WAR is still<br/>the delivered file"]
   class E1,E2,E3,E4 there
@@ -95,6 +97,7 @@ The LDAP server runs as a container (a packaged program with its own files, star
 `Exercise 2 of 5` ●●○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 sequenceDiagram
   actor alice
   participant T as Tomcat + the portal
@@ -186,6 +189,7 @@ SQL
 **Why it matters.** What must survive lives in the database. What may be lost (who is signed in) lives in Tomcat. Module 10 makes even the sign-in survive.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   subgraph T["in Tomcat's memory"]
     S["who is signed in<br/>the session"]

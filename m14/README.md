@@ -11,12 +11,13 @@
 The whole portal, as it will run at the end of this module. What you build today is **amber**; what exists already is blue.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser]) -->|"https · port 8443"| P
-  subgraph NET["portal-net · your network of module 13"]
+  subgraph NET["portal-net · your network of<br/>module 13"]
     direction LR
     P["portal-proxy<br/>the only door"]
-    subgraph NODES["two nodes · one image · sessions copied"]
+    subgraph NODES["two nodes · one image ·<br/>sessions copied"]
       direction TB
       N1["portal1"]
       N2["portal2"]
@@ -25,7 +26,7 @@ flowchart LR
     P --> NODES
     NODES -->|"by name"| L
   end
-  subgraph HOST["on the host · not yours to move"]
+  subgraph HOST["on the host · not yours to<br/>move"]
     direction TB
     DB[("Oracle database<br/>port 1521")]
     MQ[["ActiveMQ broker<br/>port 61616"]]
@@ -42,6 +43,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Open the way<br/>to the broker"] --> E2["2 · Passwords<br/>become secrets"] --> E3["3 · One settings<br/>file"] --> E4["4 · Two nodes<br/>and a proxy"] --> E5["5 · Sign in<br/>(something breaks)"] --> E6["6 · Prove<br/>the ticket"]
   classDef step fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
@@ -95,8 +97,9 @@ echo "open to the outside: services [$(sudo firewall-cmd --list-services)] ports
 `Exercise 2 of 6` ●●○○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  A["lab passwords<br/>(the value)"] -->|"a pipe: never on a command line"| B["podman secret create"]
+  A["lab passwords<br/>(the value)"] -->|"a pipe: never on a command<br/>line"| B["podman secret create"]
   B --> C[("Podman's store<br/>name · time · no value shown")]
   C -->|"at start of a container"| D["the node's environment<br/>or a file in /run/secrets"]
   classDef k fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -125,13 +128,14 @@ podman secret inspect db-password --format 'name: {{.Spec.Name}}   made: {{.Crea
 `Exercise 3 of 6` ●●●○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   subgraph BEFORE["hand-built · day 3"]
     X1["base/conf/requests.xml<br/>password in the file"]
     X2["base2/conf/requests.xml<br/>the same password, again"]
   end
   subgraph AFTER["containers · today"]
-    Y["one requests.xml<br/>${DB_PASSWORD} · a name, not a value"]
+    Y["one requests.xml<br/>${DB_PASSWORD} · a name, not<br/>a value"]
     Y -->|"mounted read-only"| N1["portal1"]
     Y -->|"mounted read-only"| N2["portal2"]
     S[("secret<br/>db-password")] -.->|"filled in at start"| N1
@@ -207,6 +211,7 @@ What differs from the `server.xml` you edited by hand: no shutdown port (`port="
 `Exercise 4 of 6` ●●●●○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 sequenceDiagram
   participant You
   participant portal1
@@ -333,6 +338,7 @@ grep -oE '(connectionURL|url|value)="[^"]*(1389|1521|61616)[^"]*"' ~/portal-stac
 Inside a container, 127.0.0.1 is the container itself, and nothing listens there. On the hand-built server "this machine" was the right address for all three; in a container it is wrong for all three. The file came along unchanged, as files do.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
   subgraph H["hand-built server"]
     direction LR

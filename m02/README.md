@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Stage it,<br/>compare checksums"] --> E2["2 · Look inside<br/>the WAR"] --> E3["3 · A deployment<br/>account"] --> E4["4 · Version 001,<br/>then 002 beside it"] --> E5["5 · Roll back"]
   class E1,E2,E3,E4 there
@@ -111,11 +113,12 @@ cd ~
 `Exercise 3 of 5` ●●●○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   S["the deployment script"] -->|"manager-script"| T["the text interface<br/>deploy · undeploy · list"]
   P["a person in a browser"] -->|"manager-gui"| HTML["the Manager's pages"]
   M["a monitoring tool"] -->|"manager-status"| ST["the status page only"]
-  X["one account with both<br/>gui and script"] -.->|"Tomcat's documentation: do not"| T
+  X["one account with both<br/>gui and script"] -.->|"Tomcat's documentation: do<br/>not"| T
   class S,T today
   class P,HTML,M,ST there
   class X bad
@@ -157,6 +160,7 @@ curl -s -u "deployer:$(cat ~/deployer.pass)" http://localhost:8080/manager/text/
 `Exercise 4 of 5` ●●●●○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   A["a person who signed in<br/>before the release"] --> V1["requests##001<br/>keeps running"]
   N["everyone new"] --> V2["requests##002<br/>the new release"]
