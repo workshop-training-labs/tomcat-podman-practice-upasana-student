@@ -15,7 +15,7 @@ The whole portal as it will stand at the end of the week. **Amber** is what you 
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
-  T1["Tomcat<br/>(the portal comes in module<br/>02)"]
+  T1["Tomcat<br/>(the portal<br/>comes in<br/>module<br/>02)"]
   T2["Tomcat<br/>node 2"]
   LDAP[("directory<br/>(LDAP)")]
   DB[("Oracle<br/>database")]
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Check and<br/>unpack"] --> E2["2 · Its own folder<br/>CATALINA_BASE"] --> E3["3 · JVM options<br/>in one place"] --> E4["4 · A systemd<br/>service"] --> E5["5 · Prove what<br/>runs"] --> E6["6 · Back up, break,<br/>read, restore"]
+  E1["1 · Check and<br/>unpack"] --> E2["2 · Its own<br/>folder<br/>CATALINA_<br/>BASE"] --> E3["3 · JVM options<br/>in one place"] --> E4["4 · A systemd<br/>service"] --> E5["5 · Prove what<br/>runs"] --> E6["6 · Back<br/>up, break,<br/>read, restore"]
   class E1,E2,E3,E4,E5 there
   class E6 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -119,9 +119,9 @@ ls -l /opt/tomcat
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
   O["/opt/tomcat"] --> H["home · a link"]
-  O --> BASE["base · CATALINA_BASE<br/>yours: conf, webapps, logs,<br/>work"]
-  H --> V1["apache-tomcat-11.0.30 ·<br/>CATALINA_HOME<br/>the program · owned by root<br/>· Tomcat may only read it"]
-  H -.->|"at the next upgrade the link<br/>moves"| V2["apache-tomcat-NEXT"]
+  O --> BASE["base ·<br/>CATALINA_<br/>BASE<br/>yours: conf,<br/>webapps, logs,<br/>work"]
+  H --> V1["apache-tomcat-<br/>11.0.30 ·<br/>CATALINA_<br/>HOME<br/>the program ·<br/>owned by root<br/>· Tomcat may<br/>only read it"]
+  H -.->|"at the next upgrade the link<br/>moves"| V2["apache-tomcat-<br/>NEXT"]
   class BASE today
   class V1,H there
   class V2 later
@@ -174,10 +174,10 @@ sudo chmod 750 /opt/tomcat/base/bin/setenv.sh
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  SD["systemd<br/>tomcat.service"] -->|"starts as user tomcat"| C["catalina.sh run<br/>stays in the foreground"]
-  C --> J["the Java process<br/>port 8080"]
-  E["bin/setenv.sh<br/>CATALINA_OPTS"] -.->|"read at every start"| C
-  J -->|"its output"| JR[("the journal<br/>journalctl -u tomcat")]
+  SD["systemd<br/>tomcat.service"] -->|"starts as user tomcat"| C["catalina.sh run<br/>stays in the<br/>foreground"]
+  C --> J["the Java<br/>process<br/>port 8080"]
+  E["bin/setenv.sh<br/>CATALINA_<br/>OPTS"] -.->|"read at every start"| C
+  J -->|"its output"| JR[("the journal<br/>journalctl<br/>-u tomcat")]
   class SD,E today
   class C,J,JR there
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

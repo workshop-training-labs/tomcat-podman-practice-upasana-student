@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · The same Monday,<br/>on two nodes"] --> E2["2 · Stop a node<br/>under load"] --> E3["3 · One person,<br/>seen closely"] --> E4["4 · The image,<br/>known-good"] --> E5["5 · Nothing delivered<br/>was changed"]
+  E1["1 · The same<br/>Monday,<br/>on two nodes"] --> E2["2 · Stop a node<br/>under load"] --> E3["3 · One person,<br/>seen closely"] --> E4["4 · The image,<br/>known-good"] --> E5["5 · Nothing<br/>delivered<br/>was changed"]
   class E1,E2,E4,E5 there
   class E3 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -87,7 +87,7 @@ systemctl is-active tomcat tomcat2
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  A["restart node 1"] --> B{"node 1 answers<br/>again?"} -->|yes| C["restart node 2"] --> D{"node 2 answers<br/>again?"} -->|yes| E["done:<br/>nobody was signed out"]
+  A["restart node 1"] --> B{"node 1 answers<br/>again?"} -->|yes| C["restart node 2"] --> D{"node 2 answers<br/>again?"} -->|yes| E["done:<br/>nobody was<br/>signed out"]
   B -->|"not yet"| B
   class A,C today
   class E good
@@ -125,13 +125,13 @@ cd ~
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  L(["100 people, about 10 seconds"]) --> P["proxy"]
+  L(["100 people,<br/>about 10<br/>seconds"]) --> P["proxy"]
   P --> N1["node 1"]
   P --> N2["node 2"]
-  N2 --> X(["stops after 5 seconds"])
-  X -.->|"requests inside node 2<br/>at that instant may fail"| F["a few errors, or none"]
+  N2 --> X(["stops after<br/>5 seconds"])
+  X -.->|"requests inside node 2<br/>at that instant may fail"| F["a few errors,<br/>or none"]
   X -->|"everyone else"| N1
-  N1 --> OK["answered, with the copied<br/>sessions"]
+  N1 --> OK["answered, with<br/>the copied<br/>sessions"]
   class X bad
   class OK good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

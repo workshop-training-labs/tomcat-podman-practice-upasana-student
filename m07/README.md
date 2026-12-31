@@ -14,7 +14,7 @@ The whole portal as it will stand at the end of the week. **Amber** is what you 
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
-  PX["Nginx proxy<br/>HTTPS, port 443"]
+  PX["Nginx proxy<br/>HTTPS,<br/>port 443"]
   T1["Tomcat<br/>+ the portal"]
   T2["Tomcat<br/>node 2"]
   LDAP[("directory<br/>(LDAP)")]
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · A certificate"] --> E2["2 · The proxy<br/>(and a real fault)"] --> E3["3 · Redirect<br/>and headers"] --> E4["4 · Tell Tomcat, close<br/>its own door"] --> E5["5 · Remove what<br/>nobody needs"] --> E6["6 · The Manager,<br/>for you only"]
+  E1["1 · A certificate"] --> E2["2 · The proxy<br/>(and a<br/>real fault)"] --> E3["3 · Redirect<br/>and headers"] --> E4["4 · Tell<br/>Tomcat, close<br/>its own door"] --> E5["5 · Remove<br/>what<br/>nobody needs"] --> E6["6 · The<br/>Manager,<br/>for you only"]
   class E1,E3,E4,E5,E6 there
   class E2 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -211,7 +211,7 @@ flowchart TB
     direction LR
     N2(["the network"]) -->|"port 443 · HTTPS"| PX["Nginx"]
     N2 -.->|"port 80: sent to HTTPS"| PX
-    PX -->|"127.0.0.1:8080<br/>+ X-Forwarded headers"| T2["Tomcat<br/>this machine only"]
+    PX -->|"127.0.0.1:8080<br/>+ X-Forwarded headers"| T2["Tomcat<br/>this machine<br/>only"]
     N2 -.-x|"port 8080: closed"| T2
   end
   BEFORE ~~~ AFTER
@@ -294,9 +294,9 @@ sudo chown tomcat:tomcat /opt/tomcat/backup/conf-*.tgz
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E["edit the proxy's file"] --> T{"nginx -t"}
-  T -->|"test failed"| K["nothing changes:<br/>the last good settings keep<br/>serving"]
-  T -->|"successful"| R["systemctl reload nginx"]
+  E["edit the<br/>proxy's file"] --> T{"nginx -t"}
+  T -->|"test failed"| K["nothing<br/>changes:<br/>the last good<br/>settings keep<br/>serving"]
+  T -->|"successful"| R["systemctl<br/>reload nginx"]
   K --> E
   class K,R good
   class T today

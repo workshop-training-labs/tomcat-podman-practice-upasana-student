@@ -17,7 +17,7 @@ flowchart LR
   PX["Nginx<br/>proxy"]
   T1["Tomcat<br/>+ the portal"]
   T2["Tomcat<br/>node 2"]
-  LDAP[("directory (LDAP)<br/>who is who")]
+  LDAP[("directory<br/>(LDAP)<br/>who is who")]
   DB[("Oracle<br/>database")]
   MQ[["ActiveMQ<br/>broker"]]
   W["payroll's<br/>worker"]
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Start the<br/>directory"] --> E2["2 · Sign in, send<br/>a request"] --> E3["3 · Follow it into<br/>the database"] --> E4["4 · Restart,<br/>look again"] --> E5["5 · The WAR is still<br/>the delivered file"]
+  E1["1 · Start the<br/>directory"] --> E2["2 · Sign<br/>in, send<br/>a request"] --> E3["3 · Follow it into<br/>the database"] --> E4["4 · Restart,<br/>look again"] --> E5["5 · The<br/>WAR is still<br/>the<br/>delivered file"]
   class E1,E2,E3,E4 there
   class E5 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -195,9 +195,9 @@ flowchart LR
     S["who is signed in<br/>the session"]
   end
   subgraph O["in the database"]
-    R["the request<br/>Laptop stand · PENDING"]
+    R["the request<br/>Laptop stand<br/>· PENDING"]
   end
-  RS(["a restart of Tomcat"]) -->|"gone"| S
+  RS(["a restart<br/>of Tomcat"]) -->|"gone"| S
   RS -->|"untouched"| R
   class S bad
   class R good

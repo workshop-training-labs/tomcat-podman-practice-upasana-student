@@ -18,7 +18,7 @@ flowchart LR
   T1["portal1<br/>container"]
   T2["portal2<br/>container"]
   LDAP[("portal-ldap<br/>directory")]
-  DB[("Oracle database<br/>service FREEPDB1")]
+  DB[("Oracle<br/>database<br/>service<br/>FREEPDB1")]
   MQ[["ActiveMQ<br/>broker"]]
   W["payroll's<br/>worker"]
   B --> PX
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · From a name to<br/>a connection"] --> E2["2 · One decision,<br/>two rows"] --> E3["3 · The wrong<br/>database"]
+  E1["1 · From<br/>a name to<br/>a connection"] --> E2["2 · One<br/>decision,<br/>two rows"] --> E3["3 · The wrong<br/>database"]
   class E1,E2 there
   class E3 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -82,10 +82,10 @@ lab check m17 | tail -1
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  APP["the application asks for<br/>jdbc/PortalDB"] --> SET["the settings file (yours):<br/>address · user portal_lab ·<br/>password = a name only"]
+  APP["the application<br/>asks for<br/>jdbc/PortalDB"] --> SET["the settings<br/>file (yours):<br/>address · user<br/>portal_lab ·<br/>password =<br/>a name only"]
   SEC[("the secret<br/>db-password")] -.->|"filled in at start"| SET
   SET --> POOL["a pool per node<br/>at most 5 each"]
-  POOL --> ORA[("host.containers.internal:1521<br/>service FREEPDB1")]
+  POOL --> ORA[("host.containers.<br/>internal:1521<br/>service<br/>FREEPDB1")]
   class SET,POOL today
   class APP,ORA,SEC there
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -181,9 +181,9 @@ tar -xzOf ~/checkpoints/day4/portal-stack.tgz portal-stack/conf/requests.xml | d
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  N["a node, user portal_lab,<br/>the RIGHT password"] -->|"address ends in /FREE"| CDB[("service FREE<br/>the container database:<br/>portal_lab does not exist<br/>here")]
-  N -->|"address ends in /FREEPDB1"| PDB[("service FREEPDB1<br/>portal_lab lives here")]
-  CDB --> E["ORA-01017<br/>invalid credential"]
+  N["a node, user<br/>portal_lab,<br/>the RIGHT<br/>password"] -->|"address ends in /FREE"| CDB[("service FREE<br/>the container<br/>database:<br/>portal_lab<br/>does not exist<br/>here")]
+  N -->|"address ends in /FREEPDB1"| PDB[("service<br/>FREEPDB1<br/>portal_lab<br/>lives here")]
+  CDB --> E["ORA-01017<br/>invalid<br/>credential"]
   PDB --> OK["connected"]
   class E,CDB bad
   class OK,PDB good

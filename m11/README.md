@@ -17,7 +17,7 @@ flowchart LR
   PX["Nginx<br/>proxy"]
   T1["Tomcat node1"]
   T2["Tomcat<br/>node 2"]
-  LDAP[("directory (LDAP)<br/>a container since day 1")]
+  LDAP[("directory<br/>(LDAP)<br/>a container<br/>since day 1")]
   DB[("Oracle<br/>database")]
   MQ[["ActiveMQ<br/>broker"]]
   W["payroll's<br/>worker"]
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Podman<br/>without root"] --> E2["2 · The life of<br/>a container"] --> E3["3 · What is<br/>an image?"] --> E4["4 · The build context,<br/>what stays out"] --> E5["5 · A first<br/>Containerfile"] --> E6["6 · Who runs it,<br/>really?"] --> E7["7 · Tidy up,<br/>keep the image"]
+  E1["1 · Podman<br/>without root"] --> E2["2 · The life of<br/>a container"] --> E3["3 · What is<br/>an image?"] --> E4["4 · The build<br/>context,<br/>what stays out"] --> E5["5 · A first<br/>Containerfile"] --> E6["6 · Who runs it,<br/>really?"] --> E7["7 · Tidy up,<br/>keep the image"]
   class E1,E2,E3,E4,E6,E7 there
   class E5 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -90,7 +90,7 @@ flowchart LR
   end
   subgraph H["on the host"]
     S["you: student"]
-    SUB["one of your 65,536 sub user<br/>numbers<br/>165536 and up · no name, no<br/>rights"]
+    SUB["one of your<br/>65,536 sub user<br/>numbers<br/>165536 and up<br/>· no name, no<br/>rights"]
   end
   R -->|"user 0 is really"| S
   R -->|"any other user is really"| SUB
@@ -159,13 +159,13 @@ podman rm web
 flowchart TB
   subgraph IMG["an image"]
     direction TB
-    SET["settings: which user · which<br/>command"]
-    L3["your layers (module 11): a<br/>user, the driver, the WAR"]
+    SET["settings: which<br/>user · which<br/>command"]
+    L3["your layers<br/>(module 11): a<br/>user, the driver,<br/>the WAR"]
     L2["Tomcat 11"]
-    L1["Java and the base system"]
+    L1["Java and the<br/>base system"]
     SET --- L3 --- L2 --- L1
   end
-  IMG -->|"podman run"| CT["a container:<br/>the same layers, read-only,<br/>plus one thin writable layer"]
+  IMG -->|"podman run"| CT["a container:<br/>the same<br/>layers,<br/>read-only,<br/>plus one thin<br/>writable layer"]
   class L3 today
   class L1,L2,SET,CT there
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

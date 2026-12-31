@@ -46,7 +46,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Two requests<br/>from the depot"] --> E2["2 · One approved,<br/>one rejected"] --> E3["3 · Deliver it"] --> E4["4 · Roles hold<br/>over HTTPS"] --> E5["5 · The directory<br/>goes away"]
+  E1["1 · Two<br/>requests<br/>from the depot"] --> E2["2 · One<br/>approved,<br/>one rejected"] --> E3["3 · Deliver it"] --> E4["4 · Roles hold<br/>over HTTPS"] --> E5["5 · The<br/>directory<br/>goes away"]
   class E1,E2,E3,E4 there
   class E5 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -212,9 +212,9 @@ Before you start it again, answer from what you see:
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  F(["the directory is down"]) --> U["what alice sees:<br/>Sign-in failed"]
+  F(["the directory<br/>is down"]) --> U["what alice sees:<br/>Sign-in failed"]
   F --> J["the journal:<br/>nothing"]
-  F --> L["localhost.DATE.log:<br/>CommunicationException ·<br/>Connection refused"]
+  F --> L["localhost.DATE.<br/>log:<br/>Communication<br/>Exception ·<br/>Connection<br/>refused"]
   class U,J bad
   class L good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

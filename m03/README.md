@@ -18,7 +18,7 @@ flowchart LR
   T1["Tomcat<br/>+ the portal"]
   T2["Tomcat<br/>node 2"]
   LDAP[("directory<br/>(LDAP)")]
-  DB[("Oracle database<br/>the pool jdbc/PortalDB")]
+  DB[("Oracle<br/>database<br/>the pool<br/>jdbc/PortalDB")]
   MQ[["ActiveMQ<br/>broker"]]
   W["payroll's<br/>worker"]
   B --> PX
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · The driver belongs<br/>to the server"] --> E2["2 · The user<br/>and the tables"] --> E3["3 · Three failures,<br/>three numbers"] --> E4["4 · Read the<br/>settings file"] --> E5["5 · The real<br/>deployment"]
+  E1["1 · The driver<br/>belongs<br/>to the server"] --> E2["2 · The user<br/>and the tables"] --> E3["3 · Three<br/>failures,<br/>three numbers"] --> E4["4 · Read the<br/>settings file"] --> E5["5 · The real<br/>deployment"]
   class E1,E2,E3,E4 there
   class E5 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -85,9 +85,9 @@ lab status | head -1
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  APP["the portal (WAR)<br/>asks for a name:<br/>jdbc/PortalDB"] --> POOL["Tomcat's pool<br/>at most 10 connections"]
-  DRV["ojdbc11.jar<br/>in base/lib · one copy"] -.->|"loaded by Tomcat itself"| POOL
-  POOL --> ORA[("Oracle<br/>service FREEPDB1")]
+  APP["the portal<br/>(WAR)<br/>asks for<br/>a name:<br/>jdbc/PortalDB"] --> POOL["Tomcat's pool<br/>at most 10<br/>connections"]
+  DRV["ojdbc11.jar<br/>in base/lib<br/>· one copy"] -.->|"loaded by Tomcat itself"| POOL
+  POOL --> ORA[("Oracle<br/>service<br/>FREEPDB1")]
   class POOL,DRV today
   class APP,ORA there
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -150,11 +150,11 @@ SQL
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TD
-  Q1{"Does anything listen<br/>at that address and port?"} -->|no| E1["ORA-12541<br/>the network, or a stopped<br/>listener"]
-  Q1 -->|yes| Q2{"Does the listener know<br/>the service name?"}
-  Q2 -->|no| E2["ORA-12514<br/>a wrong name in your URL"]
-  Q2 -->|yes| Q3{"Does the database accept<br/>user and password?"}
-  Q3 -->|no| E3["ORA-01017<br/>the account: yours or the<br/>DBA's"]
+  Q1{"Does anything<br/>listen<br/>at that address<br/>and port?"} -->|no| E1["ORA-12541<br/>the network,<br/>or a stopped<br/>listener"]
+  Q1 -->|yes| Q2{"Does the<br/>listener know<br/>the service<br/>name?"}
+  Q2 -->|no| E2["ORA-12514<br/>a wrong name<br/>in your URL"]
+  Q2 -->|yes| Q3{"Does the<br/>database<br/>accept<br/>user and<br/>password?"}
+  Q3 -->|no| E3["ORA-01017<br/>the account:<br/>yours or the<br/>DBA's"]
   Q3 -->|yes| OK["connected"]
   class E1,E2,E3 bad
   class OK good
@@ -237,8 +237,8 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/requests/
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  W["requests.war<br/>exactly as delivered"] --> A["/requests<br/>the running portal"]
-  X["conf/Catalina/localhost/<br/>requests.xml<br/>addresses, the pool,<br/>passwords<br/>readable by tomcat only"] --> A
+  W["requests.war<br/>exactly as<br/>delivered"] --> A["/requests<br/>the running<br/>portal"]
+  X["conf/Catalina/<br/>localhost/<br/>requests.xml<br/>addresses,<br/>the pool,<br/>passwords<br/>readable by<br/>tomcat only"] --> A
   class X today
   class W,A there
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

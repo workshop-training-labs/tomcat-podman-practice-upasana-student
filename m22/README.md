@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Measure B"] --> E2["2 · Roll back to A,<br/>measure A"] --> E3["3 · Decide"]
+  E1["1 · Measure B"] --> E2["2 · Roll<br/>back to A,<br/>measure A"] --> E3["3 · Decide"]
   class E1,E2,E3 there
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
   classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
@@ -94,7 +94,7 @@ flowchart LR
     direction LR
     AW["warm-up run<br/>thrown away"] --> A1["run a1"] --> A2["run a2"]
   end
-  B --> R["roll back,<br/>one node at a time"] --> A
+  B --> R["roll back,<br/>one node<br/>at a time"] --> A
   class BW,AW later
   class B1,B2,A1,A2 today
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -155,9 +155,9 @@ run warm-a; run a1; run a2
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TD
-  N["the noise:<br/>how far apart are b1 and b2?<br/>and a1 and a2?"] --> Q{"is the difference between A<br/>and B<br/>larger than the noise,<br/>in both runs?"}
-  Q -->|"no"| S["there is no measured<br/>difference:<br/>say so, and choose for<br/>another reason"]
-  Q -->|"yes"| K["keep the faster one"]
+  N["the noise:<br/>how far apart<br/>are b1 and b2?<br/>and a1 and a2?"] --> Q{"is the difference<br/>between A<br/>and B<br/>larger than<br/>the noise,<br/>in both runs?"}
+  Q -->|"no"| S["there is no<br/>measured<br/>difference:<br/>say so, and<br/>choose for<br/>another reason"]
+  Q -->|"yes"| K["keep the<br/>faster one"]
   class N today
   class S,K good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

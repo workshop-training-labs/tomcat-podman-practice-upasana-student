@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Four people,<br/>three pages"] --> E2["2 · Give a role,<br/>take it away"] --> E3["3 · The request of<br/>this morning"]
+  E1["1 · Four people,<br/>three pages"] --> E2["2 · Give a role,<br/>take it away"] --> E3["3 · The<br/>request of<br/>this morning"]
   class E1,E3 there
   class E2 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
