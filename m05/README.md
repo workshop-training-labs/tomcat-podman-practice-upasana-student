@@ -180,7 +180,13 @@ The password file must not end with a line break (`tr -d '\n'` above): the LDAP 
 
 > **Predict first.** Dana can bind, and she is in no group yet. What will the portal show her: the sign-in page again, "Access denied", or "My requests"?
 
-In Firefox, sign in to the portal as `dana` with the password in `~/dana.pass` (`cat ~/dana.pass`).
+In Firefox, sign in to the portal as `dana`. Show her password on a line of its own:
+
+```bash
+cat ~/dana.pass; echo
+```
+
+The `echo` matters: the file has no line break at its end, so without it the shell's prompt would follow the password on the same line and be easy to copy along with it. If another person is still signed in to the portal in this Firefox window, sign out first (or use a private window).
 
 **Expected:** the sign-in is accepted, and the portal answers `403`, "Access denied". Dana is a known person without a role.
 
