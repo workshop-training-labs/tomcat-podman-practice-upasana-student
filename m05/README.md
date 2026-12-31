@@ -169,7 +169,7 @@ cn: Dana Depot
 sn: Depot
 LDIF
 ldapadd $M -y <(printf '%s' "$ADMIN_PW") -f ~/dana.ldif
-umask 077; openssl rand -base64 12 | tr -d '\n' > ~/dana.pass
+(umask 077; openssl rand -base64 12 | tr -d '\n' > ~/dana.pass)
 ldappasswd $M -y <(printf '%s' "$ADMIN_PW") -T ~/dana.pass uid=dana,ou=people,dc=lab,dc=example
 ldapwhoami -x -H ldap://127.0.0.1:1389 -D uid=dana,ou=people,dc=lab,dc=example -y ~/dana.pass
 ```

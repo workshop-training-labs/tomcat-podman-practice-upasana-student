@@ -225,8 +225,7 @@ for i in $(seq 20); do curl -skI https://localhost/requests/portal/home | grep -
 A sign-in from the shell, so that you can see the cookie. (Her password goes into a file without a line break: module 05.)
 
 ```bash
-umask 077
-lab passwords | awk '$1=="alice"{print $2}' | tr -d '\n' > ~/perf/alice.pass
+(umask 077; lab passwords | awk '$1=="alice"{print $2}' | tr -d '\n' > ~/perf/alice.pass)
 signin() { J=~/perf/session.jar; rm -f $J
   curl -sk -c $J -b $J -o /dev/null https://localhost/requests/portal/home
   curl -sk -c $J -b $J -o /dev/null -w 'sign-in: %{http_code}\n' --data-urlencode j_username=alice --data-urlencode "j_password@$HOME/perf/alice.pass" https://localhost/requests/j_security_check; }
