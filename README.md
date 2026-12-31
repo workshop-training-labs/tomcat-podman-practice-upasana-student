@@ -55,3 +55,5 @@ On the lab VM the same guides are in `/opt/lab/guide`: type `lab guide m01` in a
 ## Working through a module
 
 Each module opens with a ticket: what someone at the company needs, and when it counts as done. Do the exercises in order and by hand; the check tells you what is still open.
+
+**Copying commands.** Copy them from this guide in a browser (each block has a copy button) or from the guide inside the lab VM (`lab guide m01`, or the Course guides icon on its desktop). Do not copy from a downloaded file on your own computer: pasted from a file on Windows, a command that runs over several lines arrives as separate commands, and a block that writes a file can arrive with empty lines in it.
