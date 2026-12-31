@@ -6,6 +6,60 @@
 
 **Time:** 2 hours · **Day 2, session 3**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["Nginx proxy<br/>HTTPS, port 443"]
+  T1["Tomcat<br/>+ the portal"]
+  T2["Tomcat<br/>node 2"]
+  LDAP[("directory<br/>(LDAP)")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class PX today
+  class T1,LDAP,DB,MQ,W there
+  class B,T2 later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: today Nginx goes in front. It speaks HTTPS to the browser and passes requests to Tomcat, which stops listening to the network itself.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · A certificate"] --> E2["2 · The proxy<br/>(and a real fault)"] --> E3["3 · Redirect<br/>and headers"] --> E4["4 · Tell Tomcat, close<br/>its own door"] --> E5["5 · Remove what<br/>nobody needs"] --> E6["6 · The Manager,<br/>for you only"]
+  class E1,E3,E4,E5,E6 there
+  class E2 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Put Nginx in front of Tomcat as a reverse proxy (a server that takes the request and passes it on) with TLS.
 - Redirect HTTP to HTTPS and add the standard security headers.
@@ -25,6 +79,8 @@ systemctl is-active nginx || true
 
 ## Exercise 1: A certificate
 
+`Exercise 1 of 6` ●○○○○○
+
 A real server gets its certificate from the company's certificate authority. For the lab you sign your own. The browser will warn about it, and that warning is correct.
 
 ```bash
@@ -41,6 +97,10 @@ sudo openssl x509 -in /etc/nginx/tls/portal.crt -noout -subject -enddate -ext su
 **Why it matters.** Browsers ignore the `CN` and check the "subject alternative name". A certificate without it fails in every current browser. The key is readable by root only: whoever has it can pretend to be the portal.
 
 ## Exercise 2: The proxy
+
+`Exercise 2 of 6` ●●○○○○
+
+> **Predict first.** The proxy's settings will pass the syntax test, and Tomcat runs. What will the first request through the proxy answer?
 
 ```bash
 sudo tee /etc/nginx/conf.d/portal.conf >/dev/null <<'NGINX'
@@ -95,6 +155,17 @@ getenforce
 
 **Expected:** `Tomcat itself: 200`; `(13: Permission denied) while connecting to upstream`; `Enforcing`.
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | `502 Bad Gateway` through the proxy |
+| **Tomcat, asked directly** | answers `200` |
+| **Nginx** | runs, and its settings passed the test |
+| **Nginx's error log** | `(13: Permission denied) while connecting to upstream` |
+| **Still to explain** | who on this server may forbid a *running* program to open a connection? |
+| **Your suspect** | ................................................ |
+
 <details><summary>The fix</summary>
 
 Tomcat answers. Nginx is *not permitted* to connect: that is not a firewall message and not a file permission. It is SELinux, which by default lets a web server serve files and nothing more. One switch allows it to open network connections:
@@ -110,6 +181,8 @@ curl -sk -o /dev/null -w '%{http_code}\n' https://localhost/requests/
 
 ## Exercise 3: Redirect and headers
 
+`Exercise 3 of 6` ●●●○○○
+
 ```bash
 curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}\n' http://localhost/requests/
 curl -skI https://localhost/requests/ | grep -iE '^HTTP|strict-transport|x-content-type|x-frame'
@@ -122,6 +195,35 @@ In Firefox, open the bookmark **Portal (HTTPS, from module 07)**. Accept the war
 **Why it matters.** `Strict-Transport-Security` tells a browser to use HTTPS for this site from now on, even if someone types `http://`. `nosniff` stops a browser from guessing a file's type. `X-Frame-Options: DENY` stops another site from showing the portal inside its own page and tricking a click.
 
 ## Exercise 4: Tell Tomcat about the proxy, and close its own door
+
+`Exercise 4 of 6` ●●●●○○
+
+```mermaid
+flowchart TB
+  subgraph BEFORE["this morning"]
+    direction LR
+    N1(["the network"]) -->|"port 8080 · clear text"| T1["Tomcat"]
+  end
+  subgraph AFTER["after this exercise"]
+    direction LR
+    N2(["the network"]) -->|"port 443 · HTTPS"| PX["Nginx"]
+    N2 -.->|"port 80: sent to HTTPS"| PX
+    PX -->|"127.0.0.1:8080<br/>+ X-Forwarded headers"| T2["Tomcat<br/>this machine only"]
+    N2 -.-x|"port 8080: closed"| T2
+  end
+  BEFORE ~~~ AFTER
+  class T1 bad
+  class PX today
+  class T2 good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: this morning anyone on the network could talk to Tomcat directly, in clear text. Afterwards the only way in is Nginx over HTTPS; Tomcat listens on this machine only and learns from the proxy's headers who the real client is.*
+
 
 Tomcat still believes every request comes from 127.0.0.1 over plain HTTP. Look at the session cookie it sends:
 
@@ -150,6 +252,8 @@ sudo ss -ltn | grep ':8080 '
 
 ## Exercise 5: Remove what nobody needs
 
+`Exercise 5 of 6` ●●●●●○
+
 ```bash
 sudo ls /opt/tomcat/base/webapps
 sudo rm -rf /opt/tomcat/base/webapps/ROOT /opt/tomcat/base/webapps/docs /opt/tomcat/base/webapps/examples /opt/tomcat/base/webapps/host-manager
@@ -163,6 +267,10 @@ for p in docs/ examples/ host-manager/html requests/; do curl -sk -o /dev/null -
 **Why it matters.** The examples are real programs written to show features, not to be safe. Every default application is something to patch and something to attack. The copies in `home` are untouched; only this installation stops serving them.
 
 ## Exercise 6: The Manager, for you only
+
+`Exercise 6 of 6` ●●●●●●
+
+> **Predict first.** From the network, through the proxy, with the *right* password: does the Manager open?
 
 ```bash
 curl -sk -o /dev/null -w 'through the proxy: %{http_code}\n' -u "deployer:$(cat ~/deployer.pass)" https://localhost/manager/text/list
@@ -179,6 +287,24 @@ sudo chown tomcat:tomcat /opt/tomcat/backup/conf-*.tgz
 ```
 
 ### A habit: test before you reload
+
+```mermaid
+flowchart LR
+  E["edit the proxy's file"] --> T{"nginx -t"}
+  T -->|"test failed"| K["nothing changes:<br/>the last good settings keep serving"]
+  T -->|"successful"| R["systemctl reload nginx"]
+  K --> E
+  class K,R good
+  class T today
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: a change goes live only through the test. If the test fails, the proxy keeps running with its last good settings and nobody notices your mistake.*
+
 A colleague edits the proxy's file and forgets a semicolon.
 
 ```bash
@@ -197,6 +323,32 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 
 **Expected:** `test is successful`. `nginx -t && systemctl reload nginx` is the only way a change goes live.
+</details>
+
+## Ticket LF-107: what changed
+
+|  | This morning | Now |
+|---|---|---|
+| Passwords on the network | in clear text, on port 8080 | HTTPS on 443; port 80 only redirects |
+| Tomcat's own port | open to every address | this machine only |
+| The session cookie | without `Secure` | `Secure; HttpOnly` |
+| Default applications | served | `404` |
+| The Manager | reachable by anyone with a password | refused through the proxy; you deploy from a shell on the server |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. `502` from Nginx, and Tomcat answers `200` when asked directly. Name the wrong fix, and say why it is wrong.
+2. Why does the session cookie carry `Secure` only after the valve is added?
+3. What happens to the running portal when `nginx -t` fails?
+
+<details><summary>Answers</summary>
+
+1. `setenforce 0`. It makes the 502 go away by switching off every other protection of the server too. The right fix is the one SELinux switch that lets the web server open network connections.
+2. Before it, Tomcat believed every request came over plain HTTP from 127.0.0.1. The valve reads the proxy's headers, so Tomcat knows the browser's connection is HTTPS.
+3. Nothing. Nginx keeps serving with the last good settings until a reload succeeds.
+
 </details>
 
 ## Check your work
@@ -220,3 +372,7 @@ Nothing to remove.
 | the cookie has no `Secure` after Exercise 4 | the valve is not inside `<Host>`, or Tomcat was not restarted | `sudo grep -n RemoteIpValve /opt/tomcat/base/conf/server.xml` |
 | Tomcat does not start after the edit | `server.xml` is not well-formed | restore the "before-proxy" backup (module 01, Exercise 6) |
 | `lab check m01` now fails on the backup line | the newest backup must match the running configuration | take the "with-proxy" backup of Exercise 6 |
+
+---
+
+[← Module 06](../m06/README.md) · [All modules](../README.md) · [Module 08 →](../m08/README.md)

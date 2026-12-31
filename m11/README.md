@@ -6,6 +6,60 @@
 
 **Time:** 2 hours · **Day 3, session 3**
 
+## Where you are
+
+The portal as it runs now. Today's work happens **beside** it: you open the one box that has been a container since day 1 (amber), and you build an image of the portal that nothing uses yet.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["Nginx<br/>proxy"]
+  T1["Tomcat node1"]
+  T2["Tomcat<br/>node 2"]
+  LDAP[("directory (LDAP)<br/>a container since day 1")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class LDAP today
+  class PX,T1,T2,DB,MQ,W there
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the portal keeps running as you built it by hand. Beside it you learn Podman on the one container you already use, the directory, and build an image of the portal.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · Podman<br/>without root"] --> E2["2 · The life of<br/>a container"] --> E3["3 · What is<br/>an image?"] --> E4["4 · The build context,<br/>what stays out"] --> E5["5 · A first<br/>Containerfile"] --> E6["6 · Who runs it,<br/>really?"] --> E7["7 · Tidy up,<br/>keep the image"]
+  class E1,E2,E3,E4,E6,E7 there
+  class E5 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Know what "rootless" Podman means on this machine, and prove it.
 - Use the lifecycle commands (run, ps, logs, exec, inspect, stop, rm) and the image commands (images, inspect, history).
@@ -24,6 +78,32 @@ podman ps --format '{{.Names}}  {{.Image}}  {{.Status}}'
 
 ## Exercise 1: Podman without root
 
+`Exercise 1 of 7` ●○○○○○○
+
+```mermaid
+flowchart LR
+  subgraph C["inside a container"]
+    R["user 0 (root)<br/>or user 10001"]
+  end
+  subgraph H["on the host"]
+    S["you: student"]
+    SUB["one of your 65,536 sub user numbers<br/>165536 and up · no name, no rights"]
+  end
+  R -->|"user 0 is really"| S
+  R -->|"any other user is really"| SUB
+  ROOT["root of the host"] -.-x|"never"| R
+  class SUB,S today
+  class ROOT bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: no container of yours is root on this machine. What calls itself root inside is you on the host; every other user inside is a numbered user that owns nothing outside.*
+
+
 ```bash
 id -un; id -u
 podman info --format 'rootless: {{.Host.Security.Rootless}}   images and containers are kept in: {{.Store.GraphRoot}}'
@@ -37,6 +117,8 @@ podman port portal-ldap
 **Why it matters.** There is no Podman service running as root, and no container of yours is root on this machine. Inside a container a process may believe it is user 0; on the host it is you, or one of the 65,536 "sub" user numbers reserved for you in `/etc/subuid`. If someone breaks out of the container, they arrive as a user number that owns nothing and may do nothing here.
 
 ## Exercise 2: The life of a container
+
+`Exercise 2 of 7` ●●○○○○○
 
 Always write an image's full name. A short name makes Podman ask which registry you mean.
 
@@ -67,6 +149,31 @@ podman rm web
 
 ## Exercise 3: What is an image?
 
+`Exercise 3 of 7` ●●●○○○○
+
+```mermaid
+flowchart TB
+  subgraph IMG["an image"]
+    direction TB
+    SET["settings: which user · which command"]
+    L3["your layers (module 11): a user, the driver, the WAR"]
+    L2["Tomcat 11"]
+    L1["Java and the base system"]
+    SET --- L3 --- L2 --- L1
+  end
+  IMG -->|"podman run"| CT["a container:<br/>the same layers, read-only,<br/>plus one thin writable layer"]
+  class L3 today
+  class L1,L2,SET,CT there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: an image is a stack of read-only layers plus a few settings. A container is that stack with one thin writable layer on top.*
+
+
 ```bash
 podman images --format '{{.Repository}}:{{.Tag}}  {{.Size}}'
 I=docker.io/library/tomcat:11.0-jdk21-temurin
@@ -80,6 +187,10 @@ podman run --rm $I sh -c 'id -un; grep -m1 "Apache Tomcat Version" RELEASE-NOTES
 **Why it matters.** An image is a stack of read-only layers plus a few settings: which user, which command. This one is the same Tomcat you installed by hand, it starts the way your systemd unit does, its `webapps` is empty (you removed the default applications yourself in module 07), and it runs as root. That last point is yours to change.
 
 ## Exercise 4: The build context, and what stays out
+
+`Exercise 4 of 7` ●●●●○○○
+
+> **Predict first.** A Containerfile copies a password file into the image, and a later step deletes it. Is the password gone from the image?
 
 The folder you build from is the "context": everything in it can end up in the image.
 
@@ -108,6 +219,8 @@ podman image prune -f >/dev/null
 **Why it matters.** A password copied into an image stays in that layer for ever, readable by everyone who can pull the image, even if a later step deletes the file. `.containerignore` is the list of what may never be sent.
 
 ## Exercise 5: A first Containerfile
+
+`Exercise 5 of 7` ●●●●●○○
 
 ```bash
 cd ~/portal-image
@@ -141,6 +254,16 @@ podman logs portal-try 2>&1 | grep SEVERE | cut -c1-150
 
 **Expected:** not `0`. Two things Tomcat could not do. Work out why from the messages and from Exercise 3, before you open the fix.
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | none a visitor would see: the first page answers `200` |
+| **What the start log says** | `SEVERE` lines: not `0`. Two things Tomcat could not do |
+| **What you know from Exercise 3** | in the base image the folders belong to root |
+| **What you changed in Exercise 5** | the process now runs as user 10001 |
+| **Your suspect** | ................................................ |
+
 <details><summary>The fix</summary>
 
 `Unable to create directory ... conf/Catalina/localhost` and `Unable to create the directory ... webapps/requests`: Tomcat wants to unpack the WAR and to keep per-application settings, and user 10001 may not write there. In the base image those folders belong to root, because the image expected to run as root. It still answered, by serving straight from the packed WAR; the next person to mount a settings file there would have found it ignored.
@@ -165,6 +288,10 @@ podman logs portal-try 2>&1 | grep -o 'Server startup in .*'
 
 ## Exercise 6: Who runs it, really?
 
+`Exercise 6 of 7` ●●●●●●○
+
+> **Predict first.** Inside the container the process runs as user `portal`. Under which name does the host list that same process?
+
 ```bash
 podman top portal-try user huser pid comm | head -3
 ps -o user:12,pid,comm -p "$(podman inspect portal-try --format '{{.State.Pid}}')"
@@ -177,6 +304,8 @@ podman run --rm localhost/portal:1.0 sh -c 'ls conf/Catalina/localhost | wc -l; 
 
 ## Exercise 7: Tidy up, keep the image
 
+`Exercise 7 of 7` ●●●●●●●
+
 ```bash
 podman rm -f portal-try
 podman rmi localhost/portal:0.9
@@ -186,6 +315,32 @@ cd ~
 ```
 
 **Expected:** `localhost/portal-ldap:latest` and `localhost/portal:1.0`. The faulty 0.9 is gone.
+
+## Ticket LF-111: what changed
+
+|  | Before | Now |
+|---|---|---|
+| How the next server is built | by hand, from memory and four days of notes | `podman build` from a Containerfile anyone can read |
+| Who Tomcat is inside the container |  | user 10001, not root |
+| Who that is on the host |  | a numbered sub user of yours, with no rights |
+| Passwords in the image |  | none: `.containerignore` keeps them out of the build |
+| Healthy means | it answers `200` | it answers `200` **and** the start log has no `SEVERE` line |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. A container answers `200`. What else do you read before you call it healthy?
+2. Why is deleting a secret in a later build step not enough?
+3. Why `-p 127.0.0.1:8090:80` and not `-p 8090:80`?
+
+<details><summary>Answers</summary>
+
+1. What it said while starting: the count of `SEVERE` lines must be 0.
+2. It stays in the earlier layer for ever, readable by everyone who can pull the image. Keep it out of the build context with `.containerignore`.
+3. Without an address the port is open to the whole network.
+
+</details>
 
 ## Check your work
 
@@ -206,3 +361,7 @@ Done in Exercise 7. Keep `~/portal-image`: it is how the image is built again.
 | `bind: address already in use` on 8088 or 8090 | an earlier container still runs | `podman ps`; `podman rm -f NAME` |
 | the build tries to download and fails | the `FROM` line names an image that is not on this machine | `podman images`; use the exact name |
 | `COPY requests.war: no such file` | you are not in `~/portal-image`, or `.containerignore` lists the file | `pwd`; `cat .containerignore` |
+
+---
+
+[← Module 10](../m10/README.md) · [All modules](../README.md) · [Module 12 →](../m12/README.md)

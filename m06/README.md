@@ -6,6 +6,60 @@
 
 **Time:** 2 hours · **Day 2, session 2**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["Nginx<br/>proxy"]
+  T1["Tomcat<br/>+ the portal"]
+  T2["Tomcat<br/>node 2"]
+  LDAP[("directory<br/>(LDAP)")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class MQ,W today
+  class T1,DB,LDAP there
+  class B,PX,T2 later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: today the broker and payroll's worker join. An approval leaves the portal as a message and waits in a queue until payroll takes it.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · Install it<br/>like Tomcat"] --> E2["2 · Two accounts,<br/>one queue"] --> E3["3 · A service,<br/>and proof"] --> E4["4 · An approval, and<br/>where it waits"] --> E5["5 · Publish, and look<br/>without taking"] --> E6["6 · Payroll's worker<br/>takes it"]
+  class E1,E2,E3,E4,E5 there
+  class E6 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Install ActiveMQ Classic from its archive as a service with its own user, the same way as Tomcat.
 - Read the broker's accounts and rights: who may write to the queue, who may read from it.
@@ -23,6 +77,8 @@ lab status | grep ActiveMQ
 **Expected:** `PASS  module 05: every check passed` and `not running  ActiveMQ (port 61616)`.
 
 ## Exercise 1: Install it like Tomcat: program and installation apart
+
+`Exercise 1 of 6` ●○○○○○
 
 ```bash
 cd /opt/lab/downloads
@@ -60,6 +116,27 @@ DEFAULTS
 
 ## Exercise 2: The broker's settings: two accounts, one queue
 
+`Exercise 2 of 6` ●●○○○○
+
+```mermaid
+flowchart LR
+  PUB["the portal<br/>account publisher"] -->|"may write"| Q[["queue REQUEST.APPROVED"]]
+  Q -->|"may read"| CON["payroll's worker<br/>account consumer"]
+  PUB -.->|"may not read"| X1(("no"))
+  ANON["anyone without an account"] -.->|"refused"| X2(("no"))
+  class Q today
+  class PUB,CON there
+  class X1,X2,ANON bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the portal may only write to the queue and payroll may only read from it. Nobody gets in without an account.*
+
+
 ```bash
 sed 's/assword="[^"]*"/assword="(hidden)"/' /opt/lab/kit/activemq/activemq.xml | grep -E 'queue |authenticationUser|authorizationEntry|transportConnector |anonymous'
 sudo install -o activemq -g activemq -m 640 /opt/lab/kit/activemq/activemq.xml /opt/activemq/base/conf/activemq.xml
@@ -70,6 +147,8 @@ sudo install -o activemq -g activemq -m 640 /opt/lab/kit/activemq/activemq.xml /
 **Why it matters.** The portal may only write, payroll may only read. If the portal's password leaks, nobody can read payroll's messages with it. The connector listens on this machine only: nothing outside can reach the broker. And the stock web console is not in this file at all: what is not started cannot be attacked.
 
 ## Exercise 3: A service, and proof
+
+`Exercise 3 of 6` ●●●○○○
 
 ```bash
 sudo tee /etc/systemd/system/activemq.service >/dev/null <<'UNIT'
@@ -105,6 +184,28 @@ lab status
 
 ## Exercise 4: An approval, and where it waits
 
+`Exercise 4 of 6` ●●●●○○
+
+```mermaid
+flowchart LR
+  B(["bob approves"]) --> TX["one transaction in the database:<br/>request APPROVED + outbox row PENDING"]
+  TX -->|"Publish next event"| Q[["the queue<br/>waits on disk"]]
+  Q -->|"when payroll is up"| W["payroll's worker"]
+  W --> N["a row in<br/>request_notifications"]
+  class TX,Q today
+  class W,N there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: the approval and its event are saved together in the database. Publishing moves the event into the queue. It waits there until payroll's worker takes it and writes its notification.*
+
+
+> **Predict first.** Bob is about to approve a request. If ActiveMQ were stopped at this moment, would his approval fail?
+
 In Firefox, sign in as `bob` and open **Manage requests**. Approve alice's request `Laptop stand`.
 
 **Expected:** `Decision saved. Approved requests have a pending outbox event.`
@@ -125,9 +226,13 @@ SQL
 
 ## Exercise 5: Publish, and look into the queue without taking anything
 
+`Exercise 5 of 6` ●●●●●○
+
 On bob's page, press **Publish next event**.
 
 **Expected:** `One event published to ActiveMQ.`
+
+> **Predict first.** One event is published, and payroll's worker is not running. Is the message lost?
 
 Payroll's tools are in the supplier's delivery. Put them in a folder of your own, with payroll's account settings:
 
@@ -143,6 +248,8 @@ bash scripts/browse-queue.sh 2>/dev/null
 **Why it matters.** Payroll's worker is not running. The message waits in the broker, on disk (`/opt/activemq/base/data/kahadb`). That is the answer to the ticket: payroll can be down for an hour.
 
 ## Exercise 6: Payroll's worker takes it
+
+`Exercise 6 of 6` ●●●●●●
 
 The worker runs until you stop it with Ctrl+C. Here it is given 15 seconds.
 
@@ -162,6 +269,8 @@ cd ~
 ### Break-fix challenge
 Payroll reports: "Our worker stopped connecting after last night's password rotation."
 
+> **Predict first.** "Stopped connecting." Name two quite different faults that both look like this from payroll's side.
+
 ```bash
 FAULT=rotated-last-night
 sed -i "s|^export MQ_PASSWORD=.*|export MQ_PASSWORD=$FAULT|" ~/payroll/worker-env.local
@@ -171,6 +280,16 @@ cd ~
 ```
 
 **Expected:** an error that names the user and says the user name or password is invalid. Is the broker down? Is the queue gone? Decide from the message, and from `lab status`, before you open the fix.
+
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | the worker cannot connect, since last night's password rotation |
+| **What the error says** | it names the user, and says the user name or password is invalid |
+| **What `lab status` says** | read it before you decide |
+| **The question** | is this an outage, or an answer? |
+| **Your suspect** | ................................................ |
 
 <details><summary>The fix</summary>
 
@@ -183,6 +302,30 @@ cd ~
 ```
 
 **Expected:** the broker is `running`, and with the right settings: `Messages observed (not consumed): 0`. The broker answered and refused the account: a refused sign-in is an answer, not an outage. Nothing was lost meanwhile; the message would have waited.
+</details>
+
+## Ticket LF-106: what changed
+
+|  | Before | Now |
+|---|---|---|
+| An approval while payroll is down | would be lost, or would block the manager | waits in the queue, on disk, until payroll is back |
+| Who may do what | one account for everything | the portal writes, payroll reads, nobody else gets in |
+| Proof that it arrived | none | the outbox row is `SENT`, and payroll wrote its notification |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. Why does bob's approval succeed even when the broker is stopped?
+2. The portal's broker password leaks. Can the thief read payroll's messages?
+3. "User name or password is invalid": is the broker down?
+
+<details><summary>Answers</summary>
+
+1. The approval and its outbox row are written to the database in one transaction. The broker is only needed when the event is published.
+2. No. The account `publisher` may write to the queue and may not read from it.
+3. No. The broker answered and refused the account. A refused sign-in is an answer, not an outage.
+
 </details>
 
 ## Check your work
@@ -204,3 +347,7 @@ Nothing to remove. `~/payroll` is used again in module 08.
 | "No pending event." on Publish | nothing is approved and unsent | approve a request first (Exercise 4) |
 | Publish shows an error | the broker is down, or the publisher's password in `requests.xml` is wrong | `lab status`; the `mq.` parameters in `requests.xml` |
 | `Missing Oracle ojdbc11 JAR` from the worker | `~/payroll/prebuilt/worker-lib` has no driver | copy `/opt/lab/downloads/ojdbc11.jar` there |
+
+---
+
+[← Module 05](../m05/README.md) · [All modules](../README.md) · [Module 07 →](../m07/README.md)

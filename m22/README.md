@@ -6,6 +6,58 @@
 
 **Time:** 1.25 hours · **Day 5, session 6**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["portal-proxy<br/>container"]
+  T1["portal1<br/>container"]
+  T2["portal2<br/>container"]
+  LDAP[("portal-ldap<br/>directory")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class T1,T2 today
+  class PX,LDAP,DB,MQ,W there
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: nothing new is built. Today the two nodes are measured under two configurations, and you decide from numbers which one stays.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · Measure B"] --> E2["2 · Roll back to A,<br/>measure A"] --> E3["3 · Decide"]
+  class E1,E2,E3 there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Compare two configurations fairly: same day, same machine, warm, more than one run.
 - Practise the roll-back of module 21 as a routine step, not as an emergency.
@@ -25,6 +77,33 @@ Thursday's numbers are from another day, after other work. They are a reference,
 
 ## Exercise 1: Measure B
 
+`Exercise 1 of 3` ●○○
+
+> **Predict first.** A node has just started. Will its first load run be as fast as its second?
+
+```mermaid
+flowchart LR
+  subgraph B["configuration B · -Xms512m"]
+    direction LR
+    BW["warm-up run<br/>thrown away"] --> B1["run b1"] --> B2["run b2"]
+  end
+  subgraph A["configuration A · -Xms256m"]
+    direction LR
+    AW["warm-up run<br/>thrown away"] --> A1["run a1"] --> A2["run a2"]
+  end
+  B --> R["roll back,<br/>one node at a time"] --> A
+  class BW,AW later
+  class B1,B2,A1,A2 today
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: both configurations are measured today, the same way: one warm-up run that does not count, then two runs that do. Thursday's numbers are only a reference.*
+
+
 A node that has just started is slow for its first thousands of requests (the JVM compiles what is used often). So: one run to warm up, thrown away, then two that count.
 
 ```bash
@@ -35,6 +114,8 @@ run warm-b; run b1; run b2
 **Expected:** three lines, each with `Err:     0 (0.00%)`. Look at `Avg` and `Max` of the warm-up run against the two after it (test machine: average 10 ms, then 2 and 1).
 
 ## Exercise 2: Roll back to A, and measure A
+
+`Exercise 2 of 3` ●●○
 
 The roll-back of module 21, one node at a time, while the portal stays up:
 
@@ -63,6 +144,27 @@ run warm-a; run a1; run a2
 **Expected:** both nodes `-Xms256m healthy`; three lines with `Err:     0 (0.00%)`.
 
 ## Exercise 3: Decide
+
+`Exercise 3 of 3` ●●●
+
+> **Predict first.** Before you look at the numbers: how large must the difference between A and B be to convince you? Write that number down now.
+
+```mermaid
+flowchart TD
+  N["the noise:<br/>how far apart are b1 and b2?<br/>and a1 and a2?"] --> Q{"is the difference between A and B<br/>larger than the noise,<br/>in both runs?"}
+  Q -->|"no"| S["there is no measured difference:<br/>say so, and choose for another reason"]
+  Q -->|"yes"| K["keep the faster one"]
+  class N today
+  class S,K good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: two runs of the same configuration never agree exactly; that gap is the noise. A difference between A and B counts only if it is larger than the noise.*
+
 
 ```bash
 jtl-summary ~/perf/b1.jtl ~/perf/b2.jtl ~/perf/a1.jtl ~/perf/a2.jtl
@@ -95,6 +197,16 @@ WHY="no measurable difference between A and B; A is the known configuration"    
 ### Break-fix challenge
 A colleague reads your file and says: "B was faster on Thursday, I saw 3 ms somewhere. Switch it back on." No command this time. Answer from your evidence before you open the fix.
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The claim** | "B was faster on Thursday, I saw 3 ms somewhere. Switch it back on." |
+| **Your evidence** | four runs of today, in `06-performance.txt` |
+| **Thursday's number** | from another day, after other work |
+| **No command this time** | answer in sentences, from the evidence |
+| **Your suspect** | ................................................ |
+
 <details><summary>The fix</summary>
 
 Three sentences, all in `06-performance.txt`:
@@ -103,6 +215,30 @@ Three sentences, all in `06-performance.txt`:
 - Both configurations were measured today, warm, twice. The file says which one was kept and why. If the colleague has a load on which B wins, the roll-out is two commands (module 21) and the measurement is this module.
 
 The fix for a disagreement about speed is never an opinion. It is a measurement both sides can repeat.
+</details>
+
+## Ticket LF-122: your answer to the auditor
+
+| The auditor asked | Your answer |
+|---|---|
+| "faster than Thursday, or not?" | measured today, both ways, two runs each after a warm-up; on the test machine the two configurations differed less than two runs of the same one |
+| "numbers" | `06-performance.txt`: four results without errors |
+| "the configuration you keep" | the one you chose and wrote down, with your reason; it is the one that runs |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. Why is the first run after a start thrown away?
+2. What is "the noise" in this module, and how did you measure it?
+3. A colleague disagrees about which is faster. What settles it?
+
+<details><summary>Answers</summary>
+
+1. A JVM that has just started is slow for its first thousands of requests: it compiles what is used often. The warm-up run is not evidence.
+2. The difference between two runs of the same configuration: `b1` against `b2`, `a1` against `a2`.
+3. Not an opinion: a measurement both sides can repeat.
+
 </details>
 
 ## Check your work
@@ -124,3 +260,7 @@ Done above: the warm-up runs are removed. They are not evidence.
 | `NOT-HEALTHY` after a roll-out | the node was asked too early | `podman healthcheck run portal1; echo $?` after a minute |
 | the first run is much slower than the others | that is the warm-up | it is thrown away on purpose |
 | the check says the running configuration is not the chosen one | `CHOSEN` and the roll-out do not agree | `rollout` with the file of your choice, or correct the line `chosen:` |
+
+---
+
+[← Module 21](../m21/README.md) · [All modules](../README.md) · [Module 23 →](../m23/README.md)

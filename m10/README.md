@@ -6,6 +6,60 @@
 
 **Time:** 2 hours · **Day 3, session 2**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["Nginx proxy<br/>balances"]
+  T1["Tomcat node1"]
+  T2["Tomcat node2<br/>(new today)"]
+  LDAP[("directory<br/>(LDAP)")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class T1,T2,PX today
+  class LDAP,DB,MQ,W there
+  class B later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: today a second Tomcat joins. The proxy spreads people over both, and the two nodes copy sessions to each other.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · Name node 1,<br/>cluster settings"] --> E2["2 · Node 2: a copy with<br/>four differences"] --> E3["3 · The proxy<br/>balances"] --> E4["4 · A person stays<br/>on one node"] --> E5["5 · Her node stops<br/>(WAR as delivered)"] --> E6["6 · Her node stops<br/>(cluster WAR)"] --> E7["7 · What still<br/>is one"]
+  class E1,E2,E3,E4,E6,E7 there
+  class E5 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Run a second Tomcat from the same program with its own `CATALINA_BASE`, ports and service.
 - Balance requests over both nodes, and keep each person on one node (sticky sessions).
@@ -22,6 +76,8 @@ lab check m09 | tail -1
 **Expected:** `PASS  module 09: every check passed`.
 
 ## Exercise 1: Give node 1 a name and the cluster settings
+
+`Exercise 1 of 7` ●○○○○○○
 
 Two changes in `server.xml`, inside `<Engine>`: a name for this node (`jvmRoute`), and the cluster.
 
@@ -76,6 +132,25 @@ sudo grep -oE '(maxTotal|maxIdle|minIdle)="[0-9]+"' $X | tr '\n' ' '; echo
 
 ## Exercise 2: Node 2 is a copy with four differences
 
+`Exercise 2 of 7` ●●○○○○○
+
+```mermaid
+flowchart TB
+  H["/opt/tomcat/home<br/>ONE program"] --> B1["base · node1<br/>connector 8080 · receiver 4004"]
+  H --> B2["base of node 2 · node2<br/>connector 8081 · receiver 4005 · shutdown port 8006"]
+  B1 <-->|"sessions copied"| B2
+  class B2 today
+  class H,B1 there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: one program, two installations. Node 2 is a copy of node 1 with four values changed, so the two can live on one machine.*
+
+
 One program (`/opt/tomcat/home`), two installations. This is what `CATALINA_BASE` was for.
 
 ```bash
@@ -106,6 +181,27 @@ for p in 8080 8081; do curl -s -o /dev/null -w "node on $p: %{http_code}\n" http
 
 ## Exercise 3: The proxy balances, and keeps each person on their node
 
+`Exercise 3 of 7` ●●●○○○○
+
+```mermaid
+flowchart LR
+  A(["a request with a session cookie<br/>its name ends in .node1"]) --> PX{"Nginx reads<br/>the ending"}
+  PX -->|"node1 answers"| N1["node1"]
+  PX -.->|"node1 does not answer"| N2["node2"]
+  NEW(["a request without a session"]) --> PX2{"Nginx picks a node"} --> N1
+  PX2 --> N2
+  class PX,PX2 today
+  class N1,N2 there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: a person with a session is sent to the node named at the end of their cookie. If that node does not answer, the other one gets the request. A newcomer is sent to either.*
+
+
 Nginx gets the list of nodes. A person with a session is sent to the node named in their cookie; if that node does not answer, to the other one.
 
 ```bash
@@ -119,6 +215,8 @@ for i in $(seq 20); do curl -skI https://localhost/requests/portal/home | grep -
 **Expected:** the `map` and three `upstream` blocks, `test is successful`, then two lines, one for `node1` and one for `node2`: twenty visitors without a session each got a new one, and its name ends with the node that made it. The two counts are not equal (on the test run 5 to 1 of six): Nginx runs several worker processes, and each takes turns on its own.
 
 ## Exercise 4: A person signs in, and stays on one node
+
+`Exercise 4 of 7` ●●●●○○○
 
 A sign-in from the shell, so that you can see the cookie. (Her password goes into a file without a line break: module 05.)
 
@@ -139,6 +237,10 @@ for i in 1 2 3 4 5; do mypage; done | tr '\n' ' '; echo "<- 1 means: her own pag
 
 ## Exercise 5: Her node stops (with the WAR as delivered)
 
+`Exercise 5 of 7` ●●●●●○○
+
+> **Predict first.** The cluster is configured and each node reports the other as a member. Alice's node stops. Is she still signed in when the other node answers?
+
 ```bash
 FIRST=$(node); echo "stopping $FIRST"
 [ "$FIRST" = node1 ] && sudo systemctl stop tomcat || sudo systemctl stop tomcat2
@@ -158,6 +260,16 @@ diff <(unzip -p /opt/lab/kit/prebuilt/requests.war WEB-INF/web.xml) <(unzip -p /
 ```
 
 **Expected:** two WARs, and one line of difference.
+
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | after her node stopped, alice got the sign-in form: the session was not copied |
+| **What works** | both members see each other; the proxy sent her to the other node |
+| **Where to look** | one file, and you looked inside it in module 02 |
+| **The evidence** | two WARs from the supplier, one line of difference |
+| **Your suspect** | ................................................ |
 
 <details><summary>The fix</summary>
 
@@ -181,6 +293,25 @@ for p in 8080 8081; do curl -s -o /dev/null -w "node on $p: %{http_code}\n" http
 
 ## Exercise 6: Her node stops (with the cluster WAR)
 
+`Exercise 6 of 7` ●●●●●●○
+
+```mermaid
+flowchart LR
+  S["alice's session<br/>on node1"] -->|"every change is copied<br/>(the WAR says distributable)"| C["a copy on node2"]
+  X(["node1 stops"]) --> T["node2 takes the session over<br/>and renames it: ...node2"]
+  C --> T --> OK["alice is still signed in"]
+  class X bad
+  class OK good
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: with the cluster WAR every change to a session is sent to the other node. When her node stops, the other one already has her session and takes it over.*
+
+
 ```bash
 signin
 FIRST=$(node); echo "the session lives on $FIRST; stopping it"
@@ -200,6 +331,8 @@ systemctl is-active tomcat tomcat2
 
 ## Exercise 7: What still is one, and keep the configuration
 
+`Exercise 7 of 7` ●●●●●●●
+
 ```bash
 sha256sum /opt/lab/kit/prebuilt/requests.war /opt/tomcat/staging/requests.war | cut -c1-64 | uniq | wc -l
 for b in base base2; do sudo tar -czf /opt/tomcat/backup/conf-$(date +%F-%H%M)-cluster-$b.tgz -C /opt/tomcat/$b conf bin/setenv.sh; done
@@ -210,6 +343,32 @@ rm -f ~/cluster.xml
 **Expected:** `1`: the delivered WAR is still the delivered WAR; you deployed a second supplied file, you changed none.
 
 Two nodes share one machine, one database, one directory, one broker and one proxy. Each of those is still a single point of failure. The cluster protects against the failure it was built for: a Tomcat that stops.
+
+## Ticket LF-110: what changed
+
+|  | Before | Now |
+|---|---|---|
+| One Tomcat stops at night | the portal is down; the on-call engineer is called | the other node answers |
+| People who were signed in | signed out, their typing lost | stay signed in |
+| Connections to the database | one pool of 10 | two pools of 5: still 10 |
+| The delivered WAR |  | unchanged; the supplier's cluster WAR is deployed beside your settings |
+| Still single |  | the machine, the database, the directory, the broker, the proxy |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. Members see each other, and sessions are still not copied. What is missing, and where?
+2. Why did each pool go from 10 connections to 5?
+3. What does the cluster not protect against?
+
+<details><summary>Answers</summary>
+
+1. `<distributable/>` in the application's `web.xml`: the application must declare that its sessions may be copied.
+2. Two nodes have a pool each. Ten each would be twenty, and the DBA allows ten.
+3. Anything that is still one: the machine, the database, the directory, the broker, the proxy.
+
+</details>
 
 ## Check your work
 
@@ -230,3 +389,7 @@ Nothing to remove. Both nodes stay.
 | `nginx: [emerg] invalid number of arguments in "map"` | a backslash was lost when the lines were added | compare with the `head -9` of Exercise 3 |
 | after the stop: `0` although the cluster WAR is deployed | the WAR was replaced on one node only, or the expanded folder `webapps/requests` of the old WAR was left | the fix of Exercise 5, both nodes |
 | the database refuses connections (`ORA-12516`) | both pools together are over the limit, or `maxIdle` is below `maxTotal` | Exercise 1, last block |
+
+---
+
+[← Module 09](../m09/README.md) · [All modules](../README.md) · [Module 11 →](../m11/README.md)

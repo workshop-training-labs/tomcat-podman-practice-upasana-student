@@ -6,6 +6,60 @@
 
 **Time:** 1.5 hours · **Day 1, session 2**
 
+## Where you are
+
+The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
+
+```mermaid
+flowchart LR
+  B([Browser])
+  PX["Nginx<br/>proxy"]
+  T1["Tomcat<br/>+ the portal (today)"]
+  T2["Tomcat<br/>node 2"]
+  LDAP[("directory<br/>(LDAP)")]
+  DB[("Oracle<br/>database")]
+  MQ[["ActiveMQ<br/>broker"]]
+  W["payroll's<br/>worker"]
+  B --> PX
+  PX --> T1
+  PX --> T2
+  T1 --> LDAP
+  T1 --> DB
+  T1 --> MQ
+  T2 --> DB
+  MQ --> W
+  class T1 today
+  class DB there
+  class B,PX,T2,LDAP,MQ,W later
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: today the portal's application is deployed into the Tomcat of module 01. It cannot sign anyone in yet: the directory comes in module 04.*
+
+
+## Your route
+
+```mermaid
+flowchart LR
+  E1["1 · Stage it,<br/>compare checksums"] --> E2["2 · Look inside<br/>the WAR"] --> E3["3 · A deployment<br/>account"] --> E4["4 · Version 001,<br/>then 002 beside it"] --> E5["5 · Roll back"]
+  class E1,E2,E3,E4 there
+  class E5 bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+
+The red step is where something breaks on purpose.
+
+Where you see **Predict first**, say your answer aloud or write it down *before* you run the command. Being wrong first is how this sticks.
+
 ## Objectives
 - Stage the supplier's WAR (the application as one archive file) and prove it is the file that was delivered.
 - Look inside it without changing it: what it protects, and which roles it expects.
@@ -23,6 +77,8 @@ lab check m01 | tail -1
 
 ## Exercise 1: Stage the delivery and prove it is unchanged
 
+`Exercise 1 of 5` ●○○○○
+
 The supplier supports the application only as delivered. So the first habit is: copy it to a staging folder, and compare checksums.
 
 ```bash
@@ -35,6 +91,8 @@ sudo sha256sum /opt/tomcat/staging/requests.war | cut -d' ' -f1
 **Expected:** the same value twice.
 
 ## Exercise 2: Look inside without changing it
+
+`Exercise 2 of 5` ●●○○○
 
 ```bash
 mkdir -p ~/look && cd ~/look && unzip -q -o /opt/lab/kit/prebuilt/requests.war && ls
@@ -49,6 +107,27 @@ cd ~
 **Why it matters.** `web.xml` is the application's contract with the server. It says: these addresses need a signed-in person with one of these roles. Who the people are, and where roles come from, is the server's job (module 05). You now know what to expect before anyone signs in.
 
 ## Exercise 3: A deployment account with only the rights it needs
+
+`Exercise 3 of 5` ●●●○○
+
+```mermaid
+flowchart LR
+  S["the deployment script"] -->|"manager-script"| T["the text interface<br/>deploy · undeploy · list"]
+  P["a person in a browser"] -->|"manager-gui"| HTML["the Manager's pages"]
+  M["a monitoring tool"] -->|"manager-status"| ST["the status page only"]
+  X["one account with both<br/>gui and script"] -.->|"Tomcat's documentation: do not"| T
+  class S,T today
+  class P,HTML,M,ST there
+  class X bad
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: each kind of user of the Manager gets its own role and so its own door. A script needs exactly one role, manager-script. One account must never hold both the browser role and the script role.*
+
 
 The Manager is Tomcat's own application for deploying. Out of the box no account may use it. Tomcat has four Manager roles; a deployment script needs exactly one, `manager-script`.
 
@@ -75,6 +154,25 @@ curl -s -u "deployer:$(cat ~/deployer.pass)" http://localhost:8080/manager/text/
 
 ## Exercise 4: Deploy version 001, then 002 beside it
 
+`Exercise 4 of 5` ●●●●○
+
+```mermaid
+flowchart LR
+  A["a person who signed in<br/>before the release"] --> V1["requests##001<br/>keeps running"]
+  N["everyone new"] --> V2["requests##002<br/>the new release"]
+  V2 -.->|"a fault? undeploy 002"| V1
+  class V2 today
+  class V1,A,N there
+  classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
+  classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
+  classDef later fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-dasharray:4
+  classDef bad fill:#FEE2E2,stroke:#DC2626,color:#1B1444
+  classDef good fill:#DCFCE7,stroke:#16A34A,color:#1B1444
+```
+
+*In words: two versions run side by side under one address. People already signed in stay on the old one, new visitors get the new one, and going back means removing the new one.*
+
+
 ```bash
 D="deployer:$(cat ~/deployer.pass)"
 sudo cat /opt/tomcat/staging/requests.war | curl -s -u "$D" -T - "http://localhost:8080/manager/text/deploy?path=/requests&version=001"
@@ -85,6 +183,8 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/requests/
 **Expected:** `OK - Deployed application at context path [/requests##001]`, then `/requests:running:0:requests##001`, then `200`.
 
 In Firefox, the bookmark **Portal (Tomcat, port 8080)** now shows the portal's first page. Signing in does not work yet: there is no directory to ask (module 04).
+
+> **Predict first.** Two versions of the same application will run under one address. A person who signed in *before* the release clicks a link. Which version answers them?
 
 Now the "new release". For the exercise it is the same file with a new version number.
 
@@ -100,7 +200,11 @@ curl -s -u "$D" http://localhost:8080/manager/text/list | grep requests
 
 ## Exercise 5: Roll back
 
+`Exercise 5 of 5` ●●●●●
+
 Version 002 "has a fault". Going back is one command, because 001 never stopped.
+
+> **Predict first.** After the roll-back, how many people who were on version 001 have to sign in again?
 
 ```bash
 D="deployer:$(cat ~/deployer.pass)"
@@ -126,6 +230,16 @@ curl -s -o /dev/null -w '%{http_code}\n' -u "viewer:wrong" http://localhost:8080
 
 **Expected:** `403`, then `401`. Which one is "wrong password", and which is "you are known, but not allowed"?
 
+**The case file.** Fill in the last line before you open the fix.
+
+| | What you have |
+|---|---|
+| **The symptom** | "My password is right, and I still cannot list the applications" |
+| **What you can measure** | the answer codes: one is `403`, one is `401` |
+| **What you know about the account** | it was made to *look* at the Manager, with one role |
+| **The question** | which code means "wrong password", and which "known, but not allowed"? |
+| **Your suspect** | ................................................ |
+
 <details><summary>The answer</summary>
 
 `401` is "I do not know you": the password is wrong. `403` is "I know you, and you may not do this": the account has `manager-status`, which only opens the status page. The colleague's password was right all along.
@@ -135,6 +249,31 @@ curl -s -o /dev/null -w '%{http_code}\n' -u "viewer:$(cat ~/viewer.pass)" http:/
 ```
 
 **Expected:** `200`. The account does what it was made for, and no more.
+</details>
+
+## Ticket LF-102: what changed
+
+|  | This morning | Now |
+|---|---|---|
+| Who may deploy | anyone with the one shared password | one account with one role, `manager-script` |
+| Its password | known to many, typed on screens | in a file only you can read; never on the screen or in the history |
+| The delivered file | trusted as it came | staged, and its checksum compared |
+| Going back a version | nobody had tried | one command, because the old version never stopped |
+
+## Before you move on
+
+Answer from memory first. Then open the answers.
+
+1. A request to the Manager is answered `401`. Another is answered `403`. Which one has the right password?
+2. Which single role does a deployment script need? Why not the browser role as well?
+3. Why did the roll-back throw nobody on version 001 out?
+
+<details><summary>Answers</summary>
+
+1. The `403`: the account is known and may not do this. `401` is "I do not know you".
+2. `manager-script`. An account with both could be tricked, through the browser pages, into running script commands.
+3. Version 001 never stopped. Removing 002 left it serving.
+
 </details>
 
 ## Check your work
@@ -161,3 +300,7 @@ Version 001 stays deployed. Module 03 replaces it with the real deployment and i
 | `FAIL - Application already exists at path [/requests]` | this version is deployed already | list first; undeploy that version or use the next number |
 | `403` from another machine, with the right account | the Manager only answers to this machine itself (`RemoteAddrValve` in its `context.xml`) | intended; module 07 comes back to it |
 | the service does not come back after editing `tomcat-users.xml` | the file is not well-formed XML | `sudo journalctl -u tomcat -n 40` |
+
+---
+
+[← Module 01](../m01/README.md) · [All modules](../README.md) · [Module 03 →](../m03/README.md)
