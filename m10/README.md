@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx proxy<br/>balances"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Name node 1,<br/>cluster settings"] --> E2["2 · Node 2: a copy with<br/>four differences"] --> E3["3 · The proxy<br/>balances"] --> E4["4 · A person stays<br/>on one node"] --> E5["5 · Her node stops<br/>(WAR as delivered)"] --> E6["6 · Her node stops<br/>(cluster WAR)"] --> E7["7 · What still<br/>is one"]
   class E1,E2,E3,E4,E6,E7 there
@@ -135,9 +137,10 @@ sudo grep -oE '(maxTotal|maxIdle|minIdle)="[0-9]+"' $X | tr '\n' ' '; echo
 `Exercise 2 of 7` ●●○○○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
-  H["/opt/tomcat/home<br/>ONE program"] --> B1["base · node1<br/>connector 8080 · receiver 4004"]
-  H --> B2["base of node 2 · node2<br/>connector 8081 · receiver 4005 · shutdown port 8006"]
+  H["/opt/tomcat/home<br/>ONE program"] --> B1["base · node1<br/>connector 8080 · receiver<br/>4004"]
+  H --> B2["base of node 2 · node2<br/>connector 8081 · receiver<br/>4005 · shutdown port 8006"]
   B1 <-->|"sessions copied"| B2
   class B2 today
   class H,B1 there
@@ -184,8 +187,9 @@ for p in 8080 8081; do curl -s -o /dev/null -w "node on $p: %{http_code}\n" http
 `Exercise 3 of 7` ●●●○○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  A(["a request with a session cookie<br/>its name ends in .node1"]) --> PX{"Nginx reads<br/>the ending"}
+  A(["a request with a session<br/>cookie<br/>its name ends in .node1"]) --> PX{"Nginx reads<br/>the ending"}
   PX -->|"node1 answers"| N1["node1"]
   PX -.->|"node1 does not answer"| N2["node2"]
   NEW(["a request without a session"]) --> PX2{"Nginx picks a node"} --> N1
@@ -296,6 +300,7 @@ for p in 8080 8081; do curl -s -o /dev/null -w "node on $p: %{http_code}\n" http
 `Exercise 6 of 7` ●●●●●●○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   S["alice's session<br/>on node1"] -->|"every change is copied<br/>(the WAR says distributable)"| C["a copy on node2"]
   X(["node1 stops"]) --> T["node2 takes the session over<br/>and renames it: ...node2"]

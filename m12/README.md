@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx proxy"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · The same Monday,<br/>on two nodes"] --> E2["2 · Stop a node<br/>under load"] --> E3["3 · One person,<br/>seen closely"] --> E4["4 · The image,<br/>known-good"] --> E5["5 · Nothing delivered<br/>was changed"]
   class E1,E2,E4,E5 there
@@ -83,6 +85,7 @@ systemctl is-active tomcat tomcat2
 > **Predict first.** Two nodes now do the work of one. Will the load test of module 09 be faster, slower or the same?
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   A["restart node 1"] --> B{"node 1 answers<br/>again?"} -->|yes| C["restart node 2"] --> D{"node 2 answers<br/>again?"} -->|yes| E["done:<br/>nobody was signed out"]
   B -->|"not yet"| B
@@ -120,6 +123,7 @@ cd ~
 `Exercise 2 of 5` ●●○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   L(["100 people, about 10 seconds"]) --> P["proxy"]
   P --> N1["node 1"]
@@ -127,7 +131,7 @@ flowchart LR
   N2 --> X(["stops after 5 seconds"])
   X -.->|"requests inside node 2<br/>at that instant may fail"| F["a few errors, or none"]
   X -->|"everyone else"| N1
-  N1 --> OK["answered, with the copied sessions"]
+  N1 --> OK["answered, with the copied<br/>sessions"]
   class X bad
   class OK good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

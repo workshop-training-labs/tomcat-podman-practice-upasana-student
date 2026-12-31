@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["portal-proxy<br/>container · port 443"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · What came back,<br/>and why"] --> E2["2 · A smoke test<br/>(then a colleague tidies up)"]
   class E1 there
@@ -82,6 +84,7 @@ lab status
 > **Predict first.** The machine was off overnight, and nobody has signed in since it started. Are your containers running?
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   A["each container:<br/>restart policy always"] --> UP
   B["the service podman-restart:<br/>starts such containers"] --> UP

@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["portal-proxy<br/>container"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Measure B"] --> E2["2 · Roll back to A,<br/>measure A"] --> E3["3 · Decide"]
   class E1,E2,E3 there
@@ -82,6 +84,7 @@ Thursday's numbers are from another day, after other work. They are a reference,
 > **Predict first.** A node has just started. Will its first load run be as fast as its second?
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   subgraph B["configuration B · -Xms512m"]
     direction LR
@@ -150,9 +153,10 @@ run warm-a; run a1; run a2
 > **Predict first.** Before you look at the numbers: how large must the difference between A and B be to convince you? Write that number down now.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TD
-  N["the noise:<br/>how far apart are b1 and b2?<br/>and a1 and a2?"] --> Q{"is the difference between A and B<br/>larger than the noise,<br/>in both runs?"}
-  Q -->|"no"| S["there is no measured difference:<br/>say so, and choose for another reason"]
+  N["the noise:<br/>how far apart are b1 and b2?<br/>and a1 and a2?"] --> Q{"is the difference between A<br/>and B<br/>larger than the noise,<br/>in both runs?"}
+  Q -->|"no"| S["there is no measured<br/>difference:<br/>say so, and choose for<br/>another reason"]
   Q -->|"yes"| K["keep the faster one"]
   class N today
   class S,K good

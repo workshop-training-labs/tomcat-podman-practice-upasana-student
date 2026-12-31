@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · The driver belongs<br/>to the server"] --> E2["2 · The user<br/>and the tables"] --> E3["3 · Three failures,<br/>three numbers"] --> E4["4 · Read the<br/>settings file"] --> E5["5 · The real<br/>deployment"]
   class E1,E2,E3,E4 there
@@ -81,8 +83,9 @@ lab status | head -1
 `Exercise 1 of 5` ●○○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  APP["the portal (WAR)<br/>asks for a name: jdbc/PortalDB"] --> POOL["Tomcat's pool<br/>at most 10 connections"]
+  APP["the portal (WAR)<br/>asks for a name:<br/>jdbc/PortalDB"] --> POOL["Tomcat's pool<br/>at most 10 connections"]
   DRV["ojdbc11.jar<br/>in base/lib · one copy"] -.->|"loaded by Tomcat itself"| POOL
   POOL --> ORA[("Oracle<br/>service FREEPDB1")]
   class POOL,DRV today
@@ -145,12 +148,13 @@ SQL
 `Exercise 3 of 5` ●●●○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TD
-  Q1{"Does anything listen<br/>at that address and port?"} -->|no| E1["ORA-12541<br/>the network, or a stopped listener"]
+  Q1{"Does anything listen<br/>at that address and port?"} -->|no| E1["ORA-12541<br/>the network, or a stopped<br/>listener"]
   Q1 -->|yes| Q2{"Does the listener know<br/>the service name?"}
   Q2 -->|no| E2["ORA-12514<br/>a wrong name in your URL"]
   Q2 -->|yes| Q3{"Does the database accept<br/>user and password?"}
-  Q3 -->|no| E3["ORA-01017<br/>the account: yours or the DBA's"]
+  Q3 -->|no| E3["ORA-01017<br/>the account: yours or the<br/>DBA's"]
   Q3 -->|yes| OK["connected"]
   class E1,E2,E3 bad
   class OK good
@@ -231,9 +235,10 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/requests/
 **Why it matters.** The file's name is the address: `requests.xml` configures `/requests`. Passwords and addresses live in the server's configuration, readable only by `tomcat`, and the WAR stays exactly as delivered. The same WAR runs in test and in production; only this file differs.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   W["requests.war<br/>exactly as delivered"] --> A["/requests<br/>the running portal"]
-  X["conf/Catalina/localhost/requests.xml<br/>addresses, the pool, passwords<br/>readable by tomcat only"] --> A
+  X["conf/Catalina/localhost/<br/>requests.xml<br/>addresses, the pool,<br/>passwords<br/>readable by tomcat only"] --> A
   class X today
   class W,A there
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["portal-proxy<br/>container"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Sent is not<br/>delivered"] --> E2["2 · The restart<br/>at lunch"] --> E3["3 · The broker is down<br/>at the click"] --> E4["4 · Lost?<br/>Twice?"]
   class E1,E2,E4 there
@@ -91,6 +93,7 @@ where
 `Exercise 1 of 4` ●○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   P1["place 1: the outbox<br/>in the database<br/>WAITING"] -->|"Publish next event"| P2["place 2: the queue<br/>in the broker, on disk<br/>SENT"] -->|"payroll's worker"| P3["place 3: payroll's table<br/>NOTIFIED"]
   class P1,P2,P3 today
@@ -214,6 +217,7 @@ The last query lists the rules: one event per request in the outbox (a `U`, uniq
 
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   M1["the message, event id E"] --> W["payroll's worker"]
   M2["the SAME message again<br/>(after a crash)"] --> W

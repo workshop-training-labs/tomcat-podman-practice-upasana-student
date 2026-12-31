@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Four logs,<br/>four questions"] --> E2["2 · Ask the<br/>running JVM"] --> E3["3 · The test plan"] --> E4["4 · Monday at nine<br/>(a real fault)"] --> E5["5 · The same Monday,<br/>after the change"] --> E6["6 · Write it down<br/>and keep it"]
   class E1,E2,E3,E5,E6 there
@@ -198,8 +200,9 @@ Because they are not the same 10. `maxIdle="5"`: whenever more than five connect
 
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
-  subgraph A["maxIdle 5 · what you measured"]
+  subgraph A["maxIdle 5 · what you<br/>measured"]
     direction LR
     A1["load: 10 in use"] --> A2["a moment later<br/>6 are free"] --> A3["the pool CLOSES<br/>the extra one"] --> A4["10 needed again:<br/>OPEN a new one"] --> A1
   end
@@ -276,6 +279,7 @@ cd ~
 **Why it matters.** One number changed, and you can prove what it did: errors, response times and the database's own count, before and after. That is the whole method: measure, change one thing, measure again. A change without the second measurement is a guess.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   M1["measure<br/>baseline.jtl"] --> C["change ONE thing<br/>maxIdle 5 to 10"] --> M2["measure again<br/>tuned.jtl"] --> D{"better, and<br/>can you prove it?"}
   D -->|yes| K["keep it, write it down"]

@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["portal-proxy<br/>container"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Scan the image<br/>you ship"] --> E2["2 · What a node<br/>may do today"] --> E3["3 · Take it away,<br/>on node 2"] --> E4["4 · Node 1,<br/>and proof"] --> E5["5 · A limit you<br/>do not get"]
   class E1,E2,E4,E5 there
@@ -113,10 +115,11 @@ podman exec portal2 rm /usr/local/tomcat/webapps/x
 `Exercise 3 of 5` ●●●○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   A["node 2 is removed<br/>and made again, hardened"] --> B{"node 2<br/>healthy?"}
   B -->|"yes"| C["node 1 is removed<br/>and made again, hardened"] --> D["both hardened:<br/>people worked throughout"]
-  B -->|"no"| F["stop here.<br/>Node 1 still serves, unchanged"]
+  B -->|"no"| F["stop here.<br/>Node 1 still serves,<br/>unchanged"]
   class A,C today
   class D good
   class F bad
@@ -206,6 +209,7 @@ podman healthcheck run portal2 </dev/null && echo "portal2 says: healthy"
 `Up` means the process runs. It did, the whole time, serving 404. Only a check that asks for a real page told the truth. Note also what the health check does *not* do: it did not stop the proxy from using the node. It is a signal for you and your monitoring.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   U["Up"] --> U1["the process runs"]
   H["healthy"] --> H1["a real page answered<br/>the health check"]

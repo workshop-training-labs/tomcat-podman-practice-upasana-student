@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["portal-proxy<br/>container"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · From a name to<br/>a connection"] --> E2["2 · One decision,<br/>two rows"] --> E3["3 · The wrong<br/>database"]
   class E1,E2 there
@@ -78,6 +80,7 @@ lab check m17 | tail -1
 `Exercise 1 of 3` ●○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   APP["the application asks for<br/>jdbc/PortalDB"] --> SET["the settings file (yours):<br/>address · user portal_lab ·<br/>password = a name only"]
   SEC[("the secret<br/>db-password")] -.->|"filled in at start"| SET
@@ -176,8 +179,9 @@ tar -xzOf ~/checkpoints/day4/portal-stack.tgz portal-stack/conf/requests.xml | d
 
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  N["a node, user portal_lab,<br/>the RIGHT password"] -->|"address ends in /FREE"| CDB[("service FREE<br/>the container database:<br/>portal_lab does not exist here")]
+  N["a node, user portal_lab,<br/>the RIGHT password"] -->|"address ends in /FREE"| CDB[("service FREE<br/>the container database:<br/>portal_lab does not exist<br/>here")]
   N -->|"address ends in /FREEPDB1"| PDB[("service FREEPDB1<br/>portal_lab lives here")]
   CDB --> E["ORA-01017<br/>invalid credential"]
   PDB --> OK["connected"]

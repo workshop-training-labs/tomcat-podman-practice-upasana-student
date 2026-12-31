@@ -11,6 +11,7 @@
 The whole portal as it will stand at the end of the week. **Amber** is what you work on in this module, blue is there already, grey comes later.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
@@ -44,6 +45,7 @@ flowchart LR
 ## Your route
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   E1["1 · Install it<br/>like Tomcat"] --> E2["2 · Two accounts,<br/>one queue"] --> E3["3 · A service,<br/>and proof"] --> E4["4 · An approval, and<br/>where it waits"] --> E5["5 · Publish, and look<br/>without taking"] --> E6["6 · Payroll's worker<br/>takes it"]
   class E1,E2,E3,E4,E5 there
@@ -119,6 +121,7 @@ DEFAULTS
 `Exercise 2 of 6` ●●○○○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   PUB["the portal<br/>account publisher"] -->|"may write"| Q[["queue REQUEST.APPROVED"]]
   Q -->|"may read"| CON["payroll's worker<br/>account consumer"]
@@ -187,8 +190,9 @@ lab status
 `Exercise 4 of 6` ●●●●○○
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  B(["bob approves"]) --> TX["one transaction in the database:<br/>request APPROVED + outbox row PENDING"]
+  B(["bob approves"]) --> TX["one transaction in the<br/>database:<br/>request APPROVED + outbox<br/>row PENDING"]
   TX -->|"Publish next event"| Q[["the queue<br/>waits on disk"]]
   Q -->|"when payroll is up"| W["payroll's worker"]
   W --> N["a row in<br/>request_notifications"]
