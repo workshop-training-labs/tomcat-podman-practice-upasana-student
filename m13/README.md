@@ -17,7 +17,7 @@ flowchart LR
   PX["Nginx<br/>proxy"]
   T1["Tomcat node1"]
   T2["Tomcat<br/>node 2"]
-  LDAP[("portal-ldap<br/>onto your network,<br/>data into a volume")]
+  LDAP[("portal-ldap<br/>onto your<br/>network,<br/>data into<br/>a volume")]
   DB[("Oracle<br/>database")]
   MQ[["ActiveMQ<br/>broker"]]
   W["payroll's<br/>worker"]
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · A network<br/>gives names"] --> E2["2 · Ports, from<br/>three places"] --> E3["3 · A pod: one<br/>address"] --> E4["4 · The directory's<br/>data, out"] --> E5["5 · A host folder<br/>in a container"] --> E6["6 · Nothing written,<br/>except where you say"]
+  E1["1 · A network<br/>gives names"] --> E2["2 · Ports, from<br/>three places"] --> E3["3 · A pod: one<br/>address"] --> E4["4 · The<br/>directory's<br/>data, out"] --> E5["5 · A host folder<br/>in a container"] --> E6["6 · Nothing<br/>written,<br/>except where<br/>you say"]
   class E1,E2,E3,E4,E6 there
   class E5 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -109,8 +109,8 @@ flowchart LR
   end
   subgraph HOST["services on the host"]
     direction LR
-    DB[("database<br/>listens on 0.0.0.0:1521")]
-    MQ[["broker<br/>listens on 127.0.0.1:61616"]]
+    DB[("database<br/>listens on<br/>0.0.0.0:1521")]
+    MQ[["broker<br/>listens on<br/>127.0.0.<br/>1:61616"]]
   end
   C -->|"host.containers.internal:<br/>open"| DB
   C -.-x|"closed"| MQ
@@ -177,11 +177,11 @@ In a pod, containers share one network address, so they talk over `localhost` an
 flowchart TB
   subgraph B["since day 1"]
     direction LR
-    C1["container portal-ldap<br/>the data lives INSIDE"] -->|"replace the container"| G1["the data is gone"]
+    C1["container<br/>portal-ldap<br/>the data<br/>lives INSIDE"] -->|"replace the container"| G1["the data is gone"]
   end
   subgraph A["after this exercise"]
     direction LR
-    C2["container portal-ldap"] --- V[("volume ldap-state")]
+    C2["container<br/>portal-ldap"] --- V[("volume<br/>ldap-state")]
     C2 -->|"replace the container"| C3["a new container"] --- V
   end
   B ~~~ A
@@ -261,11 +261,11 @@ podman run --rm -v ~/mount-demo:/data localhost/portal:1.0 cat /data/settings.tx
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  P["the container's process<br/>wants to read your file"] --> G1{"SELinux: is the file<br/>labelled for containers?"}
-  G1 -->|"no: user_home_t"| D1["Permission denied"]
-  G1 -->|"yes: after :Z"| G2{"the owner: may user 10001<br/>read a file with mode 600?"}
-  G2 -->|"no: it is student's"| D2["Permission denied"]
-  G2 -->|"yes: after podman unshare<br/>chown"| OK["settings for the portal"]
+  P["the container's<br/>process<br/>wants to<br/>read your file"] --> G1{"SELinux:<br/>is the file<br/>labelled for<br/>containers?"}
+  G1 -->|"no: user_home_t"| D1["Permission<br/>denied"]
+  G1 -->|"yes: after :Z"| G2{"the owner: may<br/>user 10001<br/>read a file with<br/>mode 600?"}
+  G2 -->|"no: it is student's"| D2["Permission<br/>denied"]
+  G2 -->|"yes: after podman unshare<br/>chown"| OK["settings for<br/>the portal"]
   class D1,D2 bad
   class OK good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Name node 1,<br/>cluster settings"] --> E2["2 · Node 2: a copy with<br/>four differences"] --> E3["3 · The proxy<br/>balances"] --> E4["4 · A person stays<br/>on one node"] --> E5["5 · Her node stops<br/>(WAR as delivered)"] --> E6["6 · Her node stops<br/>(cluster WAR)"] --> E7["7 · What still<br/>is one"]
+  E1["1 · Name<br/>node 1,<br/>cluster settings"] --> E2["2 · Node 2:<br/>a copy with<br/>four differences"] --> E3["3 · The proxy<br/>balances"] --> E4["4 · A person<br/>stays<br/>on one node"] --> E5["5 · Her<br/>node stops<br/>(WAR as<br/>delivered)"] --> E6["6 · Her<br/>node stops<br/>(cluster WAR)"] --> E7["7 · What still<br/>is one"]
   class E1,E2,E3,E4,E6,E7 there
   class E5 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -139,8 +139,8 @@ sudo grep -oE '(maxTotal|maxIdle|minIdle)="[0-9]+"' $X | tr '\n' ' '; echo
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart TB
-  H["/opt/tomcat/home<br/>ONE program"] --> B1["base · node1<br/>connector 8080 · receiver<br/>4004"]
-  H --> B2["base of node 2 · node2<br/>connector 8081 · receiver<br/>4005 · shutdown port 8006"]
+  H["/opt/tomcat/<br/>home<br/>ONE program"] --> B1["base · node1<br/>connector<br/>8080 · receiver<br/>4004"]
+  H --> B2["base of node<br/>2 · node2<br/>connector<br/>8081 · receiver<br/>4005 ·<br/>shutdown<br/>port 8006"]
   B1 <-->|"sessions copied"| B2
   class B2 today
   class H,B1 there
@@ -189,10 +189,10 @@ for p in 8080 8081; do curl -s -o /dev/null -w "node on $p: %{http_code}\n" http
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  A(["a request with a session<br/>cookie<br/>its name ends in .node1"]) --> PX{"Nginx reads<br/>the ending"}
+  A(["a request with<br/>a session<br/>cookie<br/>its name ends<br/>in .node1"]) --> PX{"Nginx reads<br/>the ending"}
   PX -->|"node1 answers"| N1["node1"]
   PX -.->|"node1 does not answer"| N2["node2"]
-  NEW(["a request without a session"]) --> PX2{"Nginx picks a node"} --> N1
+  NEW(["a request<br/>without a<br/>session"]) --> PX2{"Nginx picks<br/>a node"} --> N1
   PX2 --> N2
   class PX,PX2 today
   class N1,N2 there
@@ -302,9 +302,9 @@ for p in 8080 8081; do curl -s -o /dev/null -w "node on $p: %{http_code}\n" http
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  S["alice's session<br/>on node1"] -->|"every change is copied<br/>(the WAR says distributable)"| C["a copy on node2"]
-  X(["node1 stops"]) --> T["node2 takes the session over<br/>and renames it: ...node2"]
-  C --> T --> OK["alice is still signed in"]
+  S["alice's session<br/>on node1"] -->|"every change is copied<br/>(the WAR says distributable)"| C["a copy<br/>on node2"]
+  X(["node1 stops"]) --> T["node2 takes the<br/>session over<br/>and renames<br/>it: ...node2"]
+  C --> T --> OK["alice is still<br/>signed in"]
   class X bad
   class OK good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

@@ -17,7 +17,7 @@ flowchart LR
   PX["Nginx<br/>proxy"]
   T1["Tomcat<br/>+ the portal"]
   T2["Tomcat<br/>node 2"]
-  LDAP[("directory (LDAP)<br/>people and roles")]
+  LDAP[("directory<br/>(LDAP)<br/>people<br/>and roles")]
   DB[("Oracle<br/>database")]
   MQ[["ActiveMQ<br/>broker"]]
   W["payroll's<br/>worker"]
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Read the directory<br/>as Tomcat does"] --> E2["2 · A sign-in<br/>is a bind"] --> E3["3 · What each realm<br/>setting asks"] --> E4["4 · A new colleague<br/>joins"] --> E5["5 · Three people,<br/>three answers"]
+  E1["1 · Read<br/>the directory<br/>as Tomcat does"] --> E2["2 · A sign-in<br/>is a bind"] --> E3["3 · What<br/>each realm<br/>setting asks"] --> E4["4 · A new<br/>colleague<br/>joins"] --> E5["5 · Three<br/>people,<br/>three answers"]
   class E1,E2,E3,E4 there
   class E5 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -207,10 +207,10 @@ ldapmodify $M -y <(printf '%s' "$ADMIN_PW") -f ~/dana-employee.ldif
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  P(["a person asks for a page"]) --> Q1{"Does the directory<br/>accept the sign-in?"}
-  Q1 -->|no| R1["back to the sign-in page"]
-  Q1 -->|yes| Q2{"Do they hold a role<br/>this page asks for?"}
-  Q2 -->|no| R2["403 · Access denied"]
+  P(["a person asks<br/>for a page"]) --> Q1{"Does the<br/>directory<br/>accept the<br/>sign-in?"}
+  Q1 -->|no| R1["back to the<br/>sign-in page"]
+  Q1 -->|yes| Q2{"Do they<br/>hold a role<br/>this page<br/>asks for?"}
+  Q2 -->|no| R2["403 · Access<br/>denied"]
   Q2 -->|yes| R3["the page"]
   class R1,R2 bad
   class R3 good

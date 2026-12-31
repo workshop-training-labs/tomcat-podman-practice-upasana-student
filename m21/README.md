@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · The change, and a person<br/>who must not notice"] --> E2["2 · The second node,<br/>with alice on it"] --> E3["3 · A node stops<br/>at night"] --> E4["4 · The way back,<br/>written down"]
+  E1["1 · The change,<br/>and a person<br/>who must<br/>not notice"] --> E2["2 · The<br/>second node,<br/>with alice on it"] --> E3["3 · A node stops<br/>at night"] --> E4["4 · The<br/>way back,<br/>written down"]
   class E2,E3,E4 there
   class E1 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -84,9 +84,9 @@ lab check m20 | tail -1
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  A["alice signs in<br/>and stays signed in"] --> B["the change goes to the node<br/>alice is NOT on"]
+  A["alice signs in<br/>and stays<br/>signed in"] --> B["the change<br/>goes to<br/>the node<br/>alice is NOT on"]
   B --> C{"that node<br/>healthy?"}
-  C -->|"no"| S["stop. Nobody was hurt:<br/>it served no one"]
+  C -->|"no"| S["stop. Nobody<br/>was hurt:<br/>it served no one"]
   C -->|"yes"| D["now the node<br/>alice IS on"] --> E{"alice's page<br/>still 200?"}
   class B,D today
   class S bad
@@ -204,11 +204,11 @@ alice
 flowchart TB
   subgraph M12["module 12 · a stopped Tomcat<br/>service"]
     direction LR
-    P1["proxy"] -->|"connect"| H1["the machine answers:<br/>connection refused"] --> N1["the proxy moves on at once"]
+    P1["proxy"] -->|"connect"| H1["the machine<br/>answers:<br/>connection<br/>refused"] --> N1["the proxy<br/>moves on<br/>at once"]
   end
   subgraph M21["today · a stopped container"]
     direction LR
-    P2["proxy"] -->|"connect"| H2["the address is gone:<br/>nothing answers, not even no"] --> N2["the proxy waits until<br/>its patience runs out"]
+    P2["proxy"] -->|"connect"| H2["the address<br/>is gone:<br/>nothing<br/>answers,<br/>not even no"] --> N2["the proxy<br/>waits until<br/>its patience<br/>runs out"]
   end
   M12 ~~~ M21
   class N1 good

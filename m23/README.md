@@ -14,7 +14,7 @@ The whole portal. Today every piece is in play, and at four o'clock it is yours.
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
-  PX["portal-proxy<br/>container · port 443"]
+  PX["portal-proxy<br/>container<br/>· port 443"]
   T1["portal1<br/>container"]
   T2["portal2<br/>container"]
   LDAP[("portal-ldap<br/>directory")]
@@ -46,7 +46,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · One request,<br/>start to end"] --> E2["2 · What must<br/>not happen"] --> E3["3 · A checkpoint, and<br/>the auditor's test"] --> E4["4 · The hand-over"]
+  E1["1 · One<br/>request,<br/>start to end"] --> E2["2 · What must<br/>not happen"] --> E3["3 · A<br/>checkpoint, and<br/>the auditor's<br/>test"] --> E4["4 · The<br/>hand-over"]
   class E1,E2,E4 there
   class E3 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -202,8 +202,8 @@ podman exec portal-proxy grep -c proxy_connect_timeout /etc/nginx/conf.d/default
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  D4["the checkpoint of day 4"] --> R4["the proxy starts, the portal<br/>answers,<br/>the smoke test passes"] --> L["and the 2-second timeout<br/>of module 21 is gone,<br/>unnoticed"]
-  D5["the checkpoint of day 5"] --> R5["the proxy starts, the portal<br/>answers,<br/>the smoke test passes"] --> K["and the timeout is there:<br/>you checked for it"]
+  D4["the checkpoint<br/>of day 4"] --> R4["the proxy starts,<br/>the portal<br/>answers,<br/>the smoke<br/>test passes"] --> L["and the<br/>2-second<br/>timeout<br/>of module<br/>21 is gone,<br/>unnoticed"]
+  D5["the checkpoint<br/>of day 5"] --> R5["the proxy starts,<br/>the portal<br/>answers,<br/>the smoke<br/>test passes"] --> K["and the timeout<br/>is there:<br/>you checked<br/>for it"]
   class L bad
   class K good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -269,7 +269,7 @@ A hand-over without open points is not believed. Yours are specific, each with t
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  D1["Day 1<br/>installed by hand:<br/>Tomcat, the portal,<br/>its database"] --> D2["Day 2<br/>directory, broker,<br/>HTTPS in front"] --> D3["Day 3<br/>measured, clustered,<br/>put in an image"] --> D4["Day 4<br/>moved into containers,<br/>hardened, released"] --> D5["Day 5<br/>run like production,<br/>and handed over"]
+  D1["Day 1<br/>installed<br/>by hand:<br/>Tomcat,<br/>the portal,<br/>its database"] --> D2["Day 2<br/>directory,<br/>broker,<br/>HTTPS in front"] --> D3["Day 3<br/>measured,<br/>clustered,<br/>put in an image"] --> D4["Day 4<br/>moved into<br/>containers,<br/>hardened,<br/>released"] --> D5["Day 5<br/>run like<br/>production,<br/>and handed<br/>over"]
   class D1,D2,D3,D4 there
   class D5 today
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

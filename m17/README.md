@@ -14,7 +14,7 @@ The whole portal as it will stand at the end of the week. **Amber** is what you 
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
-  PX["portal-proxy<br/>container · port 443"]
+  PX["portal-proxy<br/>container<br/>· port 443"]
   T1["portal1<br/>container"]
   T2["portal2<br/>container"]
   LDAP[("portal-ldap<br/>directory")]
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · What came back,<br/>and why"] --> E2["2 · A smoke test<br/>(then a colleague tidies up)"]
+  E1["1 · What<br/>came back,<br/>and why"] --> E2["2 · A smoke test<br/>(then a<br/>colleague<br/>tidies up)"]
   class E1 there
   class E2 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -86,10 +86,10 @@ lab status
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  A["each container:<br/>restart policy always"] --> UP
-  B["the service podman-restart:<br/>starts such containers"] --> UP
-  C["student lingers:<br/>that user's services start<br/>with the machine"] --> UP
-  UP(["four containers up,<br/>and nobody signed in"])
+  A["each container:<br/>restart policy<br/>always"] --> UP
+  B["the service<br/>podman-restart:<br/>starts such<br/>containers"] --> UP
+  C["student lingers:<br/>that user's<br/>services start<br/>with the<br/>machine"] --> UP
+  UP(["four<br/>containers up,<br/>and nobody<br/>signed in"])
   class A,B,C today
   class UP good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

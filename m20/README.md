@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Sent is not<br/>delivered"] --> E2["2 · The restart<br/>at lunch"] --> E3["3 · The broker is down<br/>at the click"] --> E4["4 · Lost?<br/>Twice?"]
+  E1["1 · Sent is not<br/>delivered"] --> E2["2 · The restart<br/>at lunch"] --> E3["3 · The broker<br/>is down<br/>at the click"] --> E4["4 · Lost?<br/>Twice?"]
   class E1,E2,E4 there
   class E3 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -95,7 +95,7 @@ where
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  P1["place 1: the outbox<br/>in the database<br/>WAITING"] -->|"Publish next event"| P2["place 2: the queue<br/>in the broker, on disk<br/>SENT"] -->|"payroll's worker"| P3["place 3: payroll's table<br/>NOTIFIED"]
+  P1["place 1:<br/>the outbox<br/>in the database<br/>WAITING"] -->|"Publish next event"| P2["place 2:<br/>the queue<br/>in the broker,<br/>on disk<br/>SENT"] -->|"payroll's worker"| P3["place 3:<br/>payroll's table<br/>NOTIFIED"]
   class P1,P2,P3 today
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
   classDef there fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
@@ -219,11 +219,11 @@ The last query lists the rules: one event per request in the outbox (a `U`, uniq
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  M1["the message, event id E"] --> W["payroll's worker"]
-  M2["the SAME message again<br/>(after a crash)"] --> W
-  W --> T{"payroll's table:<br/>is id E there already?<br/>(primary key)"}
-  T -->|"no"| R["notification recorded"]
-  T -->|"yes"| A["already present:<br/>nothing written twice"]
+  M1["the message,<br/>event id E"] --> W["payroll's worker"]
+  M2["the SAME<br/>message again<br/>(after a crash)"] --> W
+  W --> T{"payroll's table:<br/>is id E there<br/>already?<br/>(primary key)"}
+  T -->|"no"| R["notification<br/>recorded"]
+  T -->|"yes"| A["already present:<br/>nothing<br/>written twice"]
   class T today
   class R,A good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

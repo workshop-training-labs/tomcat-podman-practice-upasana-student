@@ -14,7 +14,7 @@ The whole portal as it will stand at the end of the week. **Amber** is what you 
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   B([Browser])
-  PX["portal-proxy<br/>takes port 443 today"]
+  PX["portal-proxy<br/>takes port<br/>443 today"]
   T1["portal1<br/>container"]
   T2["portal2<br/>container"]
   LDAP[("portal-ldap<br/>directory")]
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · The proxy takes<br/>port 443"] --> E2["2 · Measure, then let<br/>go of the old"] --> E3["3 · People work"] --> E4["4 · A release, and<br/>the way back"] --> E5["5 · A checkpoint"]
+  E1["1 · The<br/>proxy takes<br/>port 443"] --> E2["2 · Measure,<br/>then let<br/>go of the old"] --> E3["3 · People work"] --> E4["4 · A<br/>release, and<br/>the way back"] --> E5["5 · A checkpoint"]
   class E1,E2,E3,E5 there
   class E4 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -88,13 +88,13 @@ lab check m15 | tail -1
 flowchart TB
   subgraph B["this morning"]
     direction LR
-    U1(["people"]) -->|"443"| OLD["the hand-built portal<br/>Nginx + two Tomcat services"]
+    U1(["people"]) -->|"443"| OLD["the hand-built<br/>portal<br/>Nginx + two<br/>Tomcat services"]
     T1(["you, testing"]) -->|"8443"| NEW1["the containers"]
   end
   subgraph A["tonight"]
     direction LR
     U2(["people"]) -->|"443"| NEW2["the containers"]
-    OLD2["the hand-built portal<br/>stopped, not deleted:<br/>your way back"]
+    OLD2["the hand-built<br/>portal<br/>stopped,<br/>not deleted:<br/>your way back"]
   end
   B ~~~ A
   class NEW2 today
@@ -199,9 +199,9 @@ SQL
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  R["release 1.1<br/>to ONE node"] --> T{"test what a person does<br/>on that node alone"}
-  T -->|"works"| ALL["release to the other node"]
-  T -->|"fails"| BACK["FIRST: that node back to<br/>portal:known-good"] --> WHY["THEN: find the cause,<br/>at leisure"]
+  R["release 1.1<br/>to ONE node"] --> T{"test what a<br/>person does<br/>on that<br/>node alone"}
+  T -->|"works"| ALL["release to the<br/>other node"]
+  T -->|"fails"| BACK["FIRST: that<br/>node back to<br/>portal:known-<br/>good"] --> WHY["THEN: find<br/>the cause,<br/>at leisure"]
   class R today
   class BACK good
   class WHY there

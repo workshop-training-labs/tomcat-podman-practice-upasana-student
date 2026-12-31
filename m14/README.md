@@ -28,8 +28,8 @@ flowchart LR
   end
   subgraph HOST["on the host · not yours to<br/>move"]
     direction TB
-    DB[("Oracle database<br/>port 1521")]
-    MQ[["ActiveMQ broker<br/>port 61616"]]
+    DB[("Oracle<br/>database<br/>port 1521")]
+    MQ[["ActiveMQ<br/>broker<br/>port 61616"]]
   end
   NODES -->|"host.containers.internal"| HOST
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -45,7 +45,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Open the way<br/>to the broker"] --> E2["2 · Passwords<br/>become secrets"] --> E3["3 · One settings<br/>file"] --> E4["4 · Two nodes<br/>and a proxy"] --> E5["5 · Sign in<br/>(something breaks)"] --> E6["6 · Prove<br/>the ticket"]
+  E1["1 · Open<br/>the way<br/>to the broker"] --> E2["2 · Passwords<br/>become secrets"] --> E3["3 · One settings<br/>file"] --> E4["4 · Two nodes<br/>and a proxy"] --> E5["5 · Sign in<br/>(something<br/>breaks)"] --> E6["6 · Prove<br/>the ticket"]
   classDef step fill:#E0E7FF,stroke:#4F46E5,color:#1B1444
   classDef fault fill:#FEE2E2,stroke:#DC2626,color:#1B1444
   class E1,E2,E3,E4,E6 step
@@ -99,9 +99,9 @@ echo "open to the outside: services [$(sudo firewall-cmd --list-services)] ports
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  A["lab passwords<br/>(the value)"] -->|"a pipe: never on a command<br/>line"| B["podman secret create"]
-  B --> C[("Podman's store<br/>name · time · no value shown")]
-  C -->|"at start of a container"| D["the node's environment<br/>or a file in /run/secrets"]
+  A["lab passwords<br/>(the value)"] -->|"a pipe: never on a command<br/>line"| B["podman<br/>secret create"]
+  B --> C[("Podman's store<br/>name · time ·<br/>no value shown")]
+  C -->|"at start of a container"| D["the node's<br/>environment<br/>or a file in<br/>/run/secrets"]
   classDef k fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
   class C k
 ```
@@ -131,11 +131,11 @@ podman secret inspect db-password --format 'name: {{.Spec.Name}}   made: {{.Crea
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
   subgraph BEFORE["hand-built · day 3"]
-    X1["base/conf/requests.xml<br/>password in the file"]
-    X2["base2/conf/requests.xml<br/>the same password, again"]
+    X1["base/conf/<br/>requests.xml<br/>password<br/>in the file"]
+    X2["base2/conf/<br/>requests.xml<br/>the same<br/>password,<br/>again"]
   end
   subgraph AFTER["containers · today"]
-    Y["one requests.xml<br/>${DB_PASSWORD} · a name, not<br/>a value"]
+    Y["one<br/>requests.xml<br/>${DB_<br/>PASSWORD} ·<br/>a name, not<br/>a value"]
     Y -->|"mounted read-only"| N1["portal1"]
     Y -->|"mounted read-only"| N2["portal2"]
     S[("secret<br/>db-password")] -.->|"filled in at start"| N1
@@ -346,7 +346,7 @@ flowchart TB
   end
   subgraph C["container portal1"]
     direction LR
-    T2["Tomcat"] -->|"127.0.0.1:1389"| Q["nobody listens here"]
+    T2["Tomcat"] -->|"127.0.0.1:1389"| Q["nobody<br/>listens here"]
   end
   H ~~~ C
   D2[("portal-ldap")]

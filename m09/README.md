@@ -15,10 +15,10 @@ The whole portal as it will stand at the end of the week. **Amber** is what you 
 flowchart LR
   B([Browser])
   PX["Nginx<br/>proxy"]
-  T1["Tomcat<br/>threads, memory, logs"]
+  T1["Tomcat<br/>threads,<br/>memory, logs"]
   T2["Tomcat<br/>node 2"]
   LDAP[("directory<br/>(LDAP)")]
-  DB[("Oracle database<br/>the pool under load")]
+  DB[("Oracle<br/>database<br/>the pool<br/>under load")]
   MQ[["ActiveMQ<br/>broker"]]
   W["payroll's<br/>worker"]
   B --> PX
@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Four logs,<br/>four questions"] --> E2["2 · Ask the<br/>running JVM"] --> E3["3 · The test plan"] --> E4["4 · Monday at nine<br/>(a real fault)"] --> E5["5 · The same Monday,<br/>after the change"] --> E6["6 · Write it down<br/>and keep it"]
+  E1["1 · Four logs,<br/>four questions"] --> E2["2 · Ask the<br/>running JVM"] --> E3["3 · The<br/>test plan"] --> E4["4 · Monday<br/>at nine<br/>(a real fault)"] --> E5["5 · The same<br/>Monday,<br/>after the<br/>change"] --> E6["6 · Write<br/>it down<br/>and keep it"]
   class E1,E2,E3,E5,E6 there
   class E4 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -204,7 +204,7 @@ Because they are not the same 10. `maxIdle="5"`: whenever more than five connect
 flowchart TB
   subgraph A["maxIdle 5 · what you<br/>measured"]
     direction LR
-    A1["load: 10 in use"] --> A2["a moment later<br/>6 are free"] --> A3["the pool CLOSES<br/>the extra one"] --> A4["10 needed again:<br/>OPEN a new one"] --> A1
+    A1["load: 10 in use"] --> A2["a moment later<br/>6 are free"] --> A3["the pool<br/>CLOSES<br/>the extra one"] --> A4["10 needed<br/>again:<br/>OPEN a<br/>new one"] --> A1
   end
   subgraph B["maxIdle 10 · the fix"]
     direction LR
@@ -281,8 +281,8 @@ cd ~
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  M1["measure<br/>baseline.jtl"] --> C["change ONE thing<br/>maxIdle 5 to 10"] --> M2["measure again<br/>tuned.jtl"] --> D{"better, and<br/>can you prove it?"}
-  D -->|yes| K["keep it, write it down"]
+  M1["measure<br/>baseline.jtl"] --> C["change<br/>ONE thing<br/>maxIdle 5 to 10"] --> M2["measure again<br/>tuned.jtl"] --> D{"better, and<br/>can you<br/>prove it?"}
+  D -->|yes| K["keep it,<br/>write it down"]
   D -->|no| U["undo it"]
   class C today
   class K good

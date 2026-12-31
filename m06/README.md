@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Install it<br/>like Tomcat"] --> E2["2 · Two accounts,<br/>one queue"] --> E3["3 · A service,<br/>and proof"] --> E4["4 · An approval, and<br/>where it waits"] --> E5["5 · Publish, and look<br/>without taking"] --> E6["6 · Payroll's worker<br/>takes it"]
+  E1["1 · Install it<br/>like Tomcat"] --> E2["2 · Two<br/>accounts,<br/>one queue"] --> E3["3 · A service,<br/>and proof"] --> E4["4 · An<br/>approval, and<br/>where it waits"] --> E5["5 · Publish,<br/>and look<br/>without taking"] --> E6["6 · Payroll's<br/>worker<br/>takes it"]
   class E1,E2,E3,E4,E5 there
   class E6 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -123,10 +123,10 @@ DEFAULTS
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  PUB["the portal<br/>account publisher"] -->|"may write"| Q[["queue REQUEST.APPROVED"]]
-  Q -->|"may read"| CON["payroll's worker<br/>account consumer"]
+  PUB["the portal<br/>account<br/>publisher"] -->|"may write"| Q[["queue<br/>REQUEST.<br/>APPROVED"]]
+  Q -->|"may read"| CON["payroll's worker<br/>account<br/>consumer"]
   PUB -.->|"may not read"| X1(("no"))
-  ANON["anyone without an account"] -.->|"refused"| X2(("no"))
+  ANON["anyone without<br/>an account"] -.->|"refused"| X2(("no"))
   class Q today
   class PUB,CON there
   class X1,X2,ANON bad
@@ -192,10 +192,10 @@ lab status
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  B(["bob approves"]) --> TX["one transaction in the<br/>database:<br/>request APPROVED + outbox<br/>row PENDING"]
+  B(["bob approves"]) --> TX["one transaction<br/>in the<br/>database:<br/>request<br/>APPROVED<br/>+ outbox<br/>row PENDING"]
   TX -->|"Publish next event"| Q[["the queue<br/>waits on disk"]]
   Q -->|"when payroll is up"| W["payroll's worker"]
-  W --> N["a row in<br/>request_notifications"]
+  W --> N["a row in<br/>request_<br/>notifications"]
   class TX,Q today
   class W,N there
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444

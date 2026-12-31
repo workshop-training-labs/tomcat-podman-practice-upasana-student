@@ -47,7 +47,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  E1["1 · Scan the image<br/>you ship"] --> E2["2 · What a node<br/>may do today"] --> E3["3 · Take it away,<br/>on node 2"] --> E4["4 · Node 1,<br/>and proof"] --> E5["5 · A limit you<br/>do not get"]
+  E1["1 · Scan<br/>the image<br/>you ship"] --> E2["2 · What a node<br/>may do today"] --> E3["3 · Take it away,<br/>on node 2"] --> E4["4 · Node 1,<br/>and proof"] --> E5["5 · A limit you<br/>do not get"]
   class E1,E2,E4,E5 there
   class E3 bad
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
@@ -117,9 +117,9 @@ podman exec portal2 rm /usr/local/tomcat/webapps/x
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  A["node 2 is removed<br/>and made again, hardened"] --> B{"node 2<br/>healthy?"}
-  B -->|"yes"| C["node 1 is removed<br/>and made again, hardened"] --> D["both hardened:<br/>people worked throughout"]
-  B -->|"no"| F["stop here.<br/>Node 1 still serves,<br/>unchanged"]
+  A["node 2 is<br/>removed<br/>and made<br/>again,<br/>hardened"] --> B{"node 2<br/>healthy?"}
+  B -->|"yes"| C["node 1 is<br/>removed<br/>and made<br/>again,<br/>hardened"] --> D["both hardened:<br/>people worked<br/>throughout"]
+  B -->|"no"| F["stop here.<br/>Node 1<br/>still serves,<br/>unchanged"]
   class A,C today
   class D good
   class F bad
@@ -211,9 +211,9 @@ podman healthcheck run portal2 </dev/null && echo "portal2 says: healthy"
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}, "themeVariables": {"fontFamily": "arial"}}}%%
 flowchart LR
-  U["Up"] --> U1["the process runs"]
-  H["healthy"] --> H1["a real page answered<br/>the health check"]
-  P["the proxy sends<br/>people there"] --> P1["the node answered at all:<br/>a 404 is an answer"]
+  U["Up"] --> U1["the process<br/>runs"]
+  H["healthy"] --> H1["a real page<br/>answered<br/>the health<br/>check"]
+  P["the proxy sends<br/>people there"] --> P1["the node<br/>answered at all:<br/>a 404 is<br/>an answer"]
   class U1,P1 bad
   class H1 good
   classDef today fill:#FEF3C7,stroke:#F59E0B,color:#1B1444
