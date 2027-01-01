@@ -104,6 +104,7 @@ The application asks for `jdbc/PortalDB`. Everything else is yours:
 grep -A3 'name="jdbc/PortalDB"' ~/portal-stack/conf/requests.xml | grep -oE '(url|username|password|maxTotal)="[^"]*"'
 ADMIN_PW=$(lab passwords | awk '$1=="admin"{print $2}')
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect system/"$ADMIN_PW"@//localhost:1521/FREEPDB1
 set feedback off
 column machine format a12
@@ -124,6 +125,7 @@ In Firefox: sign in as `charlie`, create the request `Label printer` with the de
 ```bash
 PORTAL_PW=$(lab passwords | awk '$1=="portal_lab"{print $2}')
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 set feedback off linesize 120
 column title format a16
@@ -215,6 +217,7 @@ Prove it to the DBA with a new request. In Firefox, as `charlie`: create `Dock l
 
 ```bash
 sqlplus -s /nolog <<SQL | tee ~/handover/02-database.txt
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 set feedback off linesize 120
 column title format a16
@@ -233,6 +236,7 @@ cd ~/payroll && . ./worker-env.local
 timeout 15 bash scripts/run-worker.sh 2>/dev/null || true
 cd ~
 sqlplus -s /nolog <<SQL | tee -a ~/handover/02-database.txt
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 select (select count(*) from request_outbox where status='PENDING') as waiting,
        (select count(*) from request_outbox where status='SENT') as sent,

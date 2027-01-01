@@ -227,6 +227,7 @@ Measure it. The database counts every sign-in it has ever accepted:
 ```bash
 ADMIN_PW=$(lab passwords | awk '$1=="admin"{print $2}')
 logons() { sqlplus -s /nolog <<SQL | tr -d '[:space:]'
+set sqlblanklines on
 connect system/"$ADMIN_PW"@//localhost:1521/FREEPDB1
 set heading off feedback off pagesize 0
 select value from v\$sysstat where name='logons cumulative';

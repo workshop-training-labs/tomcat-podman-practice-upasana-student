@@ -183,6 +183,7 @@ cd ~/payroll && . ./worker-env.local
 timeout 15 bash scripts/run-worker.sh 2>/dev/null || true
 cd ~
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 select (select count(*) from request_outbox where status='PENDING') as waiting,
        (select count(*) from request_outbox where status='SENT') as sent,

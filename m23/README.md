@@ -113,6 +113,7 @@ In Firefox: as `charlie`, create `Forklift battery` with the details `Truck 3 do
 PORTAL_PW=$(lab passwords | awk '$1=="portal_lab"{print $2}')
 cd ~/payroll && . ./worker-env.local && (timeout 15 bash scripts/run-worker.sh 2>/dev/null || true); cd ~
 trace() { sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 set feedback off linesize 150
 column title format a18
