@@ -86,8 +86,9 @@ lab check m14 | tail -1
 The scanner reads the archive of module 12, the exact file you would hand over. Its database of known vulnerabilities is on this machine; nothing is fetched.
 
 ```bash
-trivy image --input ~/portal-image/portal-1.0.tar --cache-dir /opt/lab/trivy-cache --skip-db-update --skip-java-db-update --offline-scan \
-  --scanners vuln --severity HIGH,CRITICAL --quiet > ~/portal-stack/scan-1.0.txt 2>/dev/null
+scan=(trivy image --input ~/portal-image/portal-1.0.tar --cache-dir /opt/lab/trivy-cache --skip-db-update --skip-java-db-update --offline-scan
+  --scanners vuln --severity HIGH,CRITICAL --quiet)
+"${scan[@]}" > ~/portal-stack/scan-1.0.txt 2>/dev/null
 grep -B2 '^Total:' ~/portal-stack/scan-1.0.txt | grep -vE '^(=+|--)?$'
 echo "different vulnerabilities: $(grep -oE 'CVE-[0-9]+-[0-9]+' ~/portal-stack/scan-1.0.txt | sort -u | wc -l)"
 grep -c '│   jar    │        0        │' ~/portal-stack/scan-1.0.txt
@@ -138,19 +139,20 @@ A container's options are fixed when it is made. Hardening a node means making i
 ```bash
 NET=$(podman network inspect portal-net --format '{{(index .Subnets 0).Subnet}}' | cut -d. -f1-3)
 hnode() { podman rm -f $1 >/dev/null 2>&1
-  podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always \
-  --env-file ~/portal-stack/portal.env -e JVM_ROUTE=$1 \
-  --secret db-password,type=env,target=DB_PASSWORD \
-  --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD \
-  --secret mq-password,type=env,target=MQ_PASSWORD \
-  -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z \
-  -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z \
-  -v $1-logs:/usr/local/tomcat/logs \
-  --read-only --tmpfs /tmp --tmpfs /usr/local/tomcat/temp --tmpfs /usr/local/tomcat/work \
-  --cap-drop=ALL --security-opt no-new-privileges \
-  --memory 768m --pids-limit 256 \
-  --health-cmd 'curl -fs -o /dev/null http://localhost:8080/requests/ || exit 1' --health-interval 10s --health-retries 3 --health-start-period 20s \
-  localhost/portal:1.0; }
+  local run=(podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always
+    --env-file ~/portal-stack/portal.env -e JVM_ROUTE=$1
+    --secret db-password,type=env,target=DB_PASSWORD
+    --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD
+    --secret mq-password,type=env,target=MQ_PASSWORD
+    -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z
+    -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z
+    -v $1-logs:/usr/local/tomcat/logs
+    --read-only --tmpfs /tmp --tmpfs /usr/local/tomcat/temp --tmpfs /usr/local/tomcat/work
+    --cap-drop=ALL --security-opt no-new-privileges
+    --memory 768m --pids-limit 256
+    --health-cmd 'curl -fs -o /dev/null http://localhost:8080/requests/ || exit 1' --health-interval 10s --health-retries 3 --health-start-period 20s
+    localhost/portal:1.0)
+  "${run[@]}"; }
 hnode portal2 102; sleep 25
 podman ps --filter name=portal2 --format '{{.Names}}  {{.Status}}'
 ```

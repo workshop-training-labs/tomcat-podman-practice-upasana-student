@@ -153,13 +153,13 @@ flowchart LR
 Take the settings the hand-built portal uses, and replace each password by a name. Tomcat fills the names in at start, from its environment.
 
 ```bash
-sudo cat /opt/tomcat/base/conf/Catalina/localhost/requests.xml | sed -E \
-  -e 's|connectionPassword="[^"]*"|connectionPassword="${LDAP_READER_PASSWORD}"|' \
-  -e 's|(username="portal_lab" password=)"[^"]*"|\1"${DB_PASSWORD}"|' \
-  -e 's|(name="mq.password" value=)"[^"]*"|\1"${MQ_PASSWORD}"|' > ~/portal-stack/conf/requests.xml
+edit=(sed -E
+  -e 's|connectionPassword="[^"]*"|connectionPassword="${LDAP_READER_PASSWORD}"|'
+  -e 's|(username="portal_lab" password=)"[^"]*"|\1"${DB_PASSWORD}"|'
+  -e 's|(name="mq.password" value=)"[^"]*"|\1"${MQ_PASSWORD}"|')
+sudo cat /opt/tomcat/base/conf/Catalina/localhost/requests.xml | "${edit[@]}" > ~/portal-stack/conf/requests.xml
 grep -oE '(assword|name="mq.password" value)="[^"]*"' ~/portal-stack/conf/requests.xml
 cat > ~/portal-stack/conf/server.xml <<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
 <!-- The portal in a container. One file for every node: a node's own name comes from its environment. -->
 <Server port="-1">
   <Listener className="org.apache.catalina.startup.VersionLoggerListener"/>
@@ -233,15 +233,16 @@ sequenceDiagram
 
 ```bash
 NET=$(podman network inspect portal-net --format '{{(index .Subnets 0).Subnet}}' | cut -d. -f1-3)
-node() { podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always \
-  --env-file ~/portal-stack/portal.env -e JVM_ROUTE=$1 \
-  --secret db-password,type=env,target=DB_PASSWORD \
-  --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD \
-  --secret mq-password,type=env,target=MQ_PASSWORD \
-  -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z \
-  -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z \
-  -v $1-logs:/usr/local/tomcat/logs \
-  localhost/portal:1.0; }
+node() { local run=(podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always
+  --env-file ~/portal-stack/portal.env -e JVM_ROUTE=$1
+  --secret db-password,type=env,target=DB_PASSWORD
+  --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD
+  --secret mq-password,type=env,target=MQ_PASSWORD
+  -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z
+  -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z
+  -v $1-logs:/usr/local/tomcat/logs
+  localhost/portal:1.0)
+  "${run[@]}"; }
 node portal1 101; sleep 20
 node portal2 102; sleep 20
 for c in portal1 portal2; do echo "$c has the address $(podman inspect $c --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')"; done
@@ -286,11 +287,12 @@ server {
     }
 }
 NGINX
-podman run -d --name portal-proxy --network portal-net --restart=always -p 127.0.0.1:8443:443 \
-  --secret portal-tls-key \
-  -v ~/portal-stack/proxy/portal.conf:/etc/nginx/conf.d/default.conf:ro,Z \
-  -v ~/portal-stack/proxy/portal.crt:/etc/nginx/tls/portal.crt:ro,Z \
-  docker.io/library/nginx:1.26-alpine
+run=(podman run -d --name portal-proxy --network portal-net --restart=always -p 127.0.0.1:8443:443
+  --secret portal-tls-key
+  -v ~/portal-stack/proxy/portal.conf:/etc/nginx/conf.d/default.conf:ro,Z
+  -v ~/portal-stack/proxy/portal.crt:/etc/nginx/tls/portal.crt:ro,Z
+  docker.io/library/nginx:1.26-alpine)
+"${run[@]}"
 sleep 3
 podman ps --filter network=portal-net --format '{{.Names}}  {{.Status}}  [{{.Ports}}]' | sort
 curl -sk -o /dev/null -w 'first page through the new proxy: %{http_code}\n' https://localhost:8443/requests/
@@ -360,9 +362,10 @@ flowchart TB
 *In words: the same address, 127.0.0.1, meant the server itself when Tomcat ran on the server. Inside a container it means the container, where no directory listens. The directory is reached by its name.*
 
 ```bash
-sed -i -e 's|ldap://127.0.0.1:1389|ldap://portal-ldap:1389|' \
-       -e 's|@//127.0.0.1:1521/|@//host.containers.internal:1521/|' \
-       -e 's|tcp://127.0.0.1:61616|tcp://host.containers.internal:61616|' ~/portal-stack/conf/requests.xml
+edit=(sed -i -e 's|ldap://127.0.0.1:1389|ldap://portal-ldap:1389|'
+  -e 's|@//127.0.0.1:1521/|@//host.containers.internal:1521/|'
+  -e 's|tcp://127.0.0.1:61616|tcp://host.containers.internal:61616|' ~/portal-stack/conf/requests.xml)
+"${edit[@]}"
 grep -oE '(connectionURL|url|value)="[^"]*(1389|1521|61616)[^"]*"' ~/portal-stack/conf/requests.xml
 podman restart portal1 >/dev/null; sleep 20
 podman restart portal2 >/dev/null; sleep 20

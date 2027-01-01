@@ -141,6 +141,7 @@ rm -f $J; echo
 if [ $bad = 0 ]; then echo "PASS  smoke test, $(date '+%F %H:%M'): the portal is up"; else echo "FAIL  smoke test, $(date '+%F %H:%M'): $bad line(s)"; fi
 [ $bad = 0 ]
 SMOKE
+sed -i '1{/^$/d}' ~/handover/smoke.sh
 chmod 700 ~/handover/smoke.sh
 ~/handover/smoke.sh
 ```

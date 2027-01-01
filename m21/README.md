@@ -108,19 +108,20 @@ sed 's/-Xms256m/-Xms512/' ~/portal-stack/portal.env > ~/portal-stack/portal-b.en
 grep -o '\-Xm[sx][0-9a-z]*' ~/portal-stack/portal.env ~/portal-stack/portal-b.env
 NET=$(podman network inspect portal-net --format '{{(index .Subnets 0).Subnet}}' | cut -d. -f1-3)
 hnode() { podman rm -f $1 >/dev/null 2>&1
-  podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always \
-  --env-file $3 -e JVM_ROUTE=$1 \
-  --secret db-password,type=env,target=DB_PASSWORD \
-  --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD \
-  --secret mq-password,type=env,target=MQ_PASSWORD \
-  -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z \
-  -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z \
-  -v $1-logs:/usr/local/tomcat/logs \
-  --read-only --tmpfs /tmp --tmpfs /usr/local/tomcat/temp --tmpfs /usr/local/tomcat/work \
-  --cap-drop=ALL --security-opt no-new-privileges \
-  --memory 768m --pids-limit 256 \
-  --health-cmd 'curl -fs -o /dev/null http://localhost:8080/requests/ || exit 1' --health-interval 10s --health-retries 3 --health-start-period 20s \
-  localhost/portal:known-good; }
+  local run=(podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always
+    --env-file $3 -e JVM_ROUTE=$1
+    --secret db-password,type=env,target=DB_PASSWORD
+    --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD
+    --secret mq-password,type=env,target=MQ_PASSWORD
+    -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z
+    -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z
+    -v $1-logs:/usr/local/tomcat/logs
+    --read-only --tmpfs /tmp --tmpfs /usr/local/tomcat/temp --tmpfs /usr/local/tomcat/work
+    --cap-drop=ALL --security-opt no-new-privileges
+    --memory 768m --pids-limit 256
+    --health-cmd 'curl -fs -o /dev/null http://localhost:8080/requests/ || exit 1' --health-interval 10s --health-retries 3 --health-start-period 20s
+    localhost/portal:known-good)
+  "${run[@]}"; }
 J=~/perf/stack.jar; U=https://localhost/requests; rm -f $J
 curl -sk -c $J -b $J -o /dev/null $U/portal/home
 curl -sk -c $J -b $J -o /dev/null -w 'alice signs in: %{http_code}\n' --data-urlencode j_username=alice --data-urlencode "j_password@$HOME/perf/alice.pass" $U/j_security_check

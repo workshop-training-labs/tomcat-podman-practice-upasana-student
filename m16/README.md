@@ -116,11 +116,12 @@ Port 443 is below 1024, and a user who is not root may not open such a port. Try
 ```bash
 sudo systemctl stop nginx
 podman rm -f portal-proxy
-proxy() { podman run -d --name portal-proxy --network portal-net --restart=always -p 127.0.0.1:$1:443 \
-  --secret portal-tls-key \
-  -v ~/portal-stack/proxy/portal.conf:/etc/nginx/conf.d/default.conf:ro,Z \
-  -v ~/portal-stack/proxy/portal.crt:/etc/nginx/tls/portal.crt:ro,Z \
-  docker.io/library/nginx:1.26-alpine; }
+proxy() { local run=(podman run -d --name portal-proxy --network portal-net --restart=always -p 127.0.0.1:$1:443
+  --secret portal-tls-key
+  -v ~/portal-stack/proxy/portal.conf:/etc/nginx/conf.d/default.conf:ro,Z
+  -v ~/portal-stack/proxy/portal.crt:/etc/nginx/tls/portal.crt:ro,Z
+  docker.io/library/nginx:1.26-alpine)
+  "${run[@]}"; }
 proxy 443 2>&1 | tail -1 | cut -c1-140 || true
 podman rm -f portal-proxy >/dev/null 2>&1 || true
 ```
@@ -231,19 +232,20 @@ podman build -q -t localhost/portal:1.1 . >/dev/null && echo "built portal:1.1"
 cd ~
 NET=$(podman network inspect portal-net --format '{{(index .Subnets 0).Subnet}}' | cut -d. -f1-3)
 hnode() { podman rm -f $1 >/dev/null 2>&1
-  podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always \
-  --env-file ~/portal-stack/portal.env -e JVM_ROUTE=$1 \
-  --secret db-password,type=env,target=DB_PASSWORD \
-  --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD \
-  --secret mq-password,type=env,target=MQ_PASSWORD \
-  -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z \
-  -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z \
-  -v $1-logs:/usr/local/tomcat/logs \
-  --read-only --tmpfs /tmp --tmpfs /usr/local/tomcat/temp --tmpfs /usr/local/tomcat/work \
-  --cap-drop=ALL --security-opt no-new-privileges \
-  --memory 768m --pids-limit 256 \
-  --health-cmd 'curl -fs -o /dev/null http://localhost:8080/requests/ || exit 1' --health-interval 10s --health-retries 3 --health-start-period 20s \
-  $3; }
+  local run=(podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always
+    --env-file ~/portal-stack/portal.env -e JVM_ROUTE=$1
+    --secret db-password,type=env,target=DB_PASSWORD
+    --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD
+    --secret mq-password,type=env,target=MQ_PASSWORD
+    -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z
+    -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z
+    -v $1-logs:/usr/local/tomcat/logs
+    --read-only --tmpfs /tmp --tmpfs /usr/local/tomcat/temp --tmpfs /usr/local/tomcat/work
+    --cap-drop=ALL --security-opt no-new-privileges
+    --memory 768m --pids-limit 256
+    --health-cmd 'curl -fs -o /dev/null http://localhost:8080/requests/ || exit 1' --health-interval 10s --health-retries 3 --health-start-period 20s
+    $3)
+  "${run[@]}"; }
 hnode portal2 102 localhost/portal:1.1; sleep 40
 podman ps --filter name=portal2 --format '{{.Names}}  {{.Image}}  {{.Status}}'
 ```
