@@ -217,6 +217,7 @@ In Firefox, sign in as `bob` and open **Manage requests**. Approve alice's reque
 ```bash
 PORTAL_PW=$(lab passwords | awk '$1=="portal_lab"{print $2}')
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 set linesize 120
 column status format a10
@@ -262,6 +263,7 @@ cd ~/payroll && . ./worker-env.local
 timeout 15 bash scripts/run-worker.sh 2>/dev/null || true
 bash scripts/browse-queue.sh 2>/dev/null
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 @/opt/lab/kit/oracle/03_verify.sql
 SQL

@@ -76,6 +76,7 @@ PORTAL_PW=$(lab passwords | awk '$1=="portal_lab"{print $2}')
 cd ~/payroll && . ./worker-env.local && cd ~
 where() { echo "queue: $(cd ~/payroll && bash scripts/browse-queue.sh 2>/dev/null | tail -1 | grep -o '[0-9]*$')"
   sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 set feedback off
 select (select count(*) from request_outbox where status='PENDING') as waiting,
@@ -197,6 +198,7 @@ A worker can receive the same message twice (a crash after its work and before i
 cd ~/payroll && (timeout 8 bash scripts/run-worker.sh 2>/dev/null || true); cd ~
 { echo "Message check, $(date '+%F %H:%M')"; where
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 set feedback off
 select (select count(*) from employee_requests where status='APPROVED') as approved,

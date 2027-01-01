@@ -120,10 +120,12 @@ Read the two passwords into variables. They stay off the screen and out of your 
 ADMIN_PW=$(lab passwords | awk '$1=="admin"{print $2}')
 PORTAL_PW=$(lab passwords | awk '$1=="portal_lab"{print $2}')
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect system/"$ADMIN_PW"@//localhost:1521/FREEPDB1
 @/opt/lab/kit/oracle/01_create_user.sql
 SQL
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 @/opt/lab/kit/oracle/02_schema.sql
 SQL
@@ -133,6 +135,7 @@ SQL
 
 ```bash
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 select table_name from user_tables order by 1;
 select 1 from dual;
@@ -175,14 +178,17 @@ Before the application ever connects, learn what each failure looks like. You wi
 ```bash
 echo "--- 1: wrong password"
 sqlplus -s -L /nolog <<SQL | grep -m1 ORA- || true
+set sqlblanklines on
 connect portal_lab/"not-the-password"@//localhost:1521/FREEPDB1
 SQL
 echo "--- 2: wrong service name"
 sqlplus -s -L /nolog <<SQL | grep -m1 ORA- || true
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/PORTALPDB
 SQL
 echo "--- 3: wrong port"
 sqlplus -s -L /nolog <<SQL | grep -m1 ORA- || true
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1522/FREEPDB1
 SQL
 ```

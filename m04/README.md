@@ -142,6 +142,7 @@ Create a request: title `Laptop stand`, details `For desk 14 in the Pune depot`.
 ```bash
 PORTAL_PW=$(lab passwords | awk '$1=="portal_lab"{print $2}')
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 @/opt/lab/kit/oracle/03_verify.sql
 SQL
@@ -154,6 +155,7 @@ How many connections does the pool hold now?
 ```bash
 ADMIN_PW=$(lab passwords | awk '$1=="admin"{print $2}')
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect system/"$ADMIN_PW"@//localhost:1521/FREEPDB1
 select count(*) as portal_sessions from v\$session where username = 'PORTAL_LAB';
 SQL
@@ -179,6 +181,7 @@ In Firefox, reload the page. You are asked to sign in again (the session lived i
 
 ```bash
 sqlplus -s /nolog <<SQL
+set sqlblanklines on
 connect portal_lab/"$PORTAL_PW"@//localhost:1521/FREEPDB1
 select count(*) as requests_after_restart from employee_requests;
 SQL
