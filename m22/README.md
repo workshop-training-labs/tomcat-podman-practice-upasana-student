@@ -125,19 +125,20 @@ The roll-back of module 21, one node at a time, while the portal stays up:
 ```bash
 NET=$(podman network inspect portal-net --format '{{(index .Subnets 0).Subnet}}' | cut -d. -f1-3)
 hnode() { podman rm -f $1 >/dev/null 2>&1
-  podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always \
-  --env-file $3 -e JVM_ROUTE=$1 \
-  --secret db-password,type=env,target=DB_PASSWORD \
-  --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD \
-  --secret mq-password,type=env,target=MQ_PASSWORD \
-  -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z \
-  -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z \
-  -v $1-logs:/usr/local/tomcat/logs \
-  --read-only --tmpfs /tmp --tmpfs /usr/local/tomcat/temp --tmpfs /usr/local/tomcat/work \
-  --cap-drop=ALL --security-opt no-new-privileges \
-  --memory 768m --pids-limit 256 \
-  --health-cmd 'curl -fs -o /dev/null http://localhost:8080/requests/ || exit 1' --health-interval 10s --health-retries 3 --health-start-period 20s \
-  localhost/portal:known-good >/dev/null; }
+  local run=(podman run -d --name $1 --hostname $1 --network portal-net --ip $NET.$2 --restart=always
+    --env-file $3 -e JVM_ROUTE=$1
+    --secret db-password,type=env,target=DB_PASSWORD
+    --secret ldap-reader-password,type=env,target=LDAP_READER_PASSWORD
+    --secret mq-password,type=env,target=MQ_PASSWORD
+    -v ~/portal-stack/conf/server.xml:/usr/local/tomcat/conf/server.xml:ro,z
+    -v ~/portal-stack/conf/requests.xml:/usr/local/tomcat/conf/Catalina/localhost/requests.xml:ro,z
+    -v $1-logs:/usr/local/tomcat/logs
+    --read-only --tmpfs /tmp --tmpfs /usr/local/tomcat/temp --tmpfs /usr/local/tomcat/work
+    --cap-drop=ALL --security-opt no-new-privileges
+    --memory 768m --pids-limit 256
+    --health-cmd 'curl -fs -o /dev/null http://localhost:8080/requests/ || exit 1' --health-interval 10s --health-retries 3 --health-start-period 20s
+    localhost/portal:known-good)
+  "${run[@]}" >/dev/null; }
 rollout() { hnode portal2 102 $1; sleep 40; hnode portal1 101 $1; sleep 40
   for c in portal1 portal2; do echo "$c: $(podman exec $c sh -c 'tr "\0" " " < /proc/1/cmdline' </dev/null | grep -o '\-Xms[0-9a-z]*') $(podman healthcheck run $c >/dev/null 2>&1 </dev/null && echo healthy || echo NOT-HEALTHY)"; done; }
 rollout ~/portal-stack/portal.env

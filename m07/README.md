@@ -85,11 +85,14 @@ systemctl is-active nginx || true
 
 A real server gets its certificate from the company's certificate authority. For the lab you sign your own. The browser will warn about it, and that warning is correct.
 
+> **Reading the command.** A long command is written as a list in brackets (`cert=( ... )`) and then run with `"${cert[@]}"`. It does the same as one long line, it is easier to read, and it can be pasted from any laptop without breaking. You will meet this form again from Module 14 on.
+
 ```bash
 sudo install -d -m 750 /etc/nginx/tls
-sudo openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=localhost" \
-  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
-  -keyout /etc/nginx/tls/portal.key -out /etc/nginx/tls/portal.crt 2>/dev/null
+cert=(sudo openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=localhost"
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+  -keyout /etc/nginx/tls/portal.key -out /etc/nginx/tls/portal.crt)
+"${cert[@]}" 2>/dev/null
 sudo chmod 600 /etc/nginx/tls/portal.key
 sudo openssl x509 -in /etc/nginx/tls/portal.crt -noout -subject -enddate -ext subjectAltName
 ```

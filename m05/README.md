@@ -168,6 +168,7 @@ uid: dana
 cn: Dana Depot
 sn: Depot
 LDIF
+sed -i '/^$/d' ~/dana.ldif
 ldapadd $M -y <(printf '%s' "$ADMIN_PW") -f ~/dana.ldif
 (umask 077; openssl rand -base64 12 | tr -d '\n' > ~/dana.pass)
 ldappasswd $M -y <(printf '%s' "$ADMIN_PW") -T ~/dana.pass uid=dana,ou=people,dc=lab,dc=example
@@ -199,6 +200,7 @@ changetype: modify
 add: uniqueMember
 uniqueMember: uid=dana,ou=people,dc=lab,dc=example
 LDIF
+sed -i '/^$/d' ~/dana-employee.ldif
 ldapmodify $M -y <(printf '%s' "$ADMIN_PW") -f ~/dana-employee.ldif
 ```
 
