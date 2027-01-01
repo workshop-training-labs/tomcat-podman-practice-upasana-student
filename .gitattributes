@@ -1,0 +1,5 @@
+# Every text file keeps Unix line ends (LF) on every computer, Windows included. A block copied from a guide into a
+# terminal then arrives as written. With Windows line ends (CR LF) every line would be followed by an empty one.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
